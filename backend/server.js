@@ -3,6 +3,7 @@ const cors = require("cors");
 const multer = require("multer");
 const pdfParse = require("pdf-parse");
 const path = require("path");
+const fs = require("fs");
 const { analyzeResumeMatch } = require("./utils/matchingEngine");
 require("dotenv").config();
 
@@ -29,6 +30,10 @@ function readHistory() {
 // Helper to write history
 function writeHistory(list) {
   try {
+    const dir = path.dirname(HISTORY_FILE);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
     fs.writeFileSync(HISTORY_FILE, JSON.stringify(list, null, 2), "utf8");
   } catch (err) {
     console.error("Error writing history.json:", err);

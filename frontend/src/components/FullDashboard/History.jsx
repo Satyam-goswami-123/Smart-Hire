@@ -87,21 +87,25 @@ export default function History({ onSelectAnalysis, onNewAnalysis }) {
   const [isLoading, setIsLoading] = useState(true);
 
   // Load from both backend API and localStorage
+  const apiBase = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5001' : '');
+
   const loadHistory = async () => {
     setIsLoading(true);
     let items = [];
 
-    // 1. Try fetching from Backend API
-    try {
-      const res = await fetch('http://localhost:5001/api/history');
-      if (res.ok) {
-        const json = await res.json();
-        if (json.history && json.history.length > 0) {
-          items = json.history;
+    // 1. Try fetching from Backend API if configured
+    if (apiBase) {
+      try {
+        const res = await fetch(`${apiBase}/api/history`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.history && json.history.length > 0) {
+            items = json.history;
+          }
         }
+      } catch (e) {
+        console.log('Backend history not reachable, falling back to local storage.');
       }
-    } catch (e) {
-      console.log('Backend history not reachable, falling back to local storage.');
     }
 
     // 2. If backend has nothing, check localStorage
@@ -137,7 +141,9 @@ export default function History({ onSelectAnalysis, onNewAnalysis }) {
     setHistoryList(updated);
     try {
       localStorage.setItem('smarthire_analysis_history', JSON.stringify(updated));
-      await fetch(`http://localhost:5001/api/history/${id}`, { method: 'DELETE' });
+      if (apiBase) {
+        await fetch(`${apiBase}/api/history/${id}`, { method: 'DELETE' }).catch(() => {});
+      }
     } catch (err) {
       console.error('Delete error:', err);
     }
@@ -148,7 +154,9 @@ export default function History({ onSelectAnalysis, onNewAnalysis }) {
     setHistoryList([]);
     try {
       localStorage.removeItem('smarthire_analysis_history');
-      await fetch('http://localhost:5001/api/history', { method: 'DELETE' });
+      if (apiBase) {
+        await fetch(`${apiBase}/api/history`, { method: 'DELETE' }).catch(() => {});
+      }
     } catch (err) {
       console.error('Clear error:', err);
     }

@@ -1,5 +1,7 @@
-﻿import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { FileText, Check, Trash2, ArrowRight, UploadCloud, ClipboardPaste, Upload, Loader2 } from 'lucide-react'
+import { extractFileText } from '../../utils/pdfExtractor'
+import { analyzeResumeMatch } from '../../utils/matchingEngine'
 import './UploadSection.css'
 
 export default function UploadSection({ onAnalyze, onResumeChange, onJdChange }) {
@@ -101,26 +103,72 @@ export default function UploadSection({ onAnalyze, onResumeChange, onJdChange })
 
     // --- Analyze Handler ---
   const handleAnalyze = async () => {
+    if (!resumeFile) {
+      alert("Please upload your resume before analyzing.")
+      return
+    }
+    if (!jdFile && !jdText.trim()) {
+      alert("Please provide a Job Description (paste text or upload a file).")
+      return
+    }
+
     setIsAnalyzing(true)
     try {
-      const formData = new FormData()
-      if (resumeFile && resumeFile.raw) formData.append("resume", resumeFile.raw)
-      if (jdFile && jdFile.raw) formData.append("jdFile", jdFile.raw)
-      else if (jdText) formData.append("jdText", jdText)
+      let analysisResult = null
+      let record = null
+      const apiBase = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5001' : '')
 
-      const response = await fetch("http://localhost:5001/api/analyze", {
-        method: "POST",
-        body: formData,
-      })
-      const result = await response.json()
-      if (!response.ok) throw new Error(result.error || "Analysis failed")
+      // 1. Try backend API if URL is configured or in dev
+      if (apiBase) {
+        try {
+          const formData = new FormData()
+          if (resumeFile && resumeFile.raw) formData.append("resume", resumeFile.raw)
+          if (jdFile && jdFile.raw) formData.append("jdFile", jdFile.raw)
+          else if (jdText) formData.append("jdText", jdText)
+
+          const response = await fetch(`${apiBase}/api/analyze`, {
+            method: "POST",
+            body: formData,
+          })
+          if (response.ok) {
+            const result = await response.json()
+            analysisResult = result.data
+            record = result.record
+          }
+        } catch (fetchErr) {
+          console.warn("Backend API unavailable, falling back to instant in-browser engine:", fetchErr)
+        }
+      }
+
+      // 2. Client-side instant analysis fallback (100% offline, zero server dependency)
+      if (!analysisResult) {
+        const resumeText = await extractFileText(resumeFile.raw)
+        let targetJdText = jdText.trim()
+        if (jdFile && jdFile.raw) {
+          targetJdText = await extractFileText(jdFile.raw)
+        }
+
+        if (!resumeText || resumeText.length < 20) {
+          throw new Error("Could not extract readable text from your resume. Please ensure it is a valid text-based PDF.")
+        }
+        if (!targetJdText || targetJdText.length < 10) {
+          throw new Error("Job description is too short or could not be read.")
+        }
+
+        analysisResult = analyzeResumeMatch(resumeText, targetJdText)
+      }
 
       if (onAnalyze) {
-        onAnalyze({ resume: resumeFile, jd: jdFile || { text: jdText }, analysisResult: result.data })
+        onAnalyze({
+          resume: resumeFile,
+          jd: jdFile || { text: jdText },
+          analysisResult,
+          record
+        })
       }
     } catch (error) {
       console.error("Analysis error:", error)
-      alert(`Analysis failed: ${error.message}\n\nMake sure the backend is running on port 5001 and you uploaded a valid PDF.`)
+      alert(`Analysis failed: ${error.message}\n\nPlease check your uploaded files.`)
     } finally {
       setIsAnalyzing(false)
     }
