@@ -8,6 +8,7 @@ dist/
 build/
 frontend/dist/
 backend/dist/
+*.zip
 
 # Environment variables
 .env

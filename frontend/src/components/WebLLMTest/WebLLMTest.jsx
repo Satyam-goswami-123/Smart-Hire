@@ -1,206 +1,149 @@
-import React, { useState } from 'react';
-import { Sparkles, Send, ArrowLeft, Check, Copy, Zap } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Sparkles, ArrowLeft, Check, Copy, Zap, RotateCcw, FileText, ArrowRight } from 'lucide-react';
+import { askAssistantSmart, getInitialAnalysisPrompts } from '../../utils/assistantEngine';
 import './WebLLMTest.css';
 
-// Intelligent in-app Career & Resume Assistant Engine
-function generateAIAdvice(input) {
-  const query = input.toLowerCase().trim();
-
-  // 1. Bullet point rewrite request
-  if (query.includes('rewrite') || query.includes('bullet') || query.includes('worked on') || query.includes('responsible for') || query.includes('developed') || query.includes('built')) {
-    const rawSubject = input.replace(/^(rewrite:?|improve:?)/i, '').trim() || 'Worked on backend APIs and fixed bugs';
-    return "✨ AI Resume Bullet Optimization (Google X-Y-Z Method)\n\n" +
-      "Context: \"" + rawSubject + "\"\n\n" +
-      "Option 1 — High-Impact & Metrics Driven:\n" +
-      "• \"Architected and deployed 12+ scalable RESTful microservices, slashing end-to-end response latency by 42% and sustaining 99.95% production uptime across 50,000+ daily active users.\"\n\n" +
-      "Option 2 — Technical Leadership & Efficiency:\n" +
-      "• \"Spearheaded automated CI/CD pipeline integration and database query indexing, accelerating release cycles from bi-weekly to daily while eliminating 80% of regression incidents.\"\n\n" +
-      "💡 ATS Tip: Lead with strong action verbs (Architected, Spearheaded, Optimized) and include exact percentages or numbers.";
+function loadLatestAnalysis() {
+  try {
+    const raw = localStorage.getItem('smarthire_analysis_history');
+    if (!raw) return null;
+    const list = JSON.parse(raw);
+    return Array.isArray(list) && list.length > 0 ? list[0] : null;
+  } catch {
+    return null;
   }
-
-  // 2. ATS Score boost
-  if (query.includes('ats') || query.includes('score') || query.includes('boost') || query.includes('improve')) {
-    return "🎯 Action Plan: How to Boost Your ATS Score to 90%+\n\n" +
-      "1. Exact Keyword Mirroring:\n" +
-      "   Ensure every required framework and database mentioned in the Job Description appears in both your Skills section and inside your Experience bullet points.\n\n" +
-      "2. Standard Section Headers:\n" +
-      "   Use simple, universally parsed section titles: Summary, Work Experience, Technical Skills, Education, Projects.\n\n" +
-      "3. Incorporate Quantifiable Metrics:\n" +
-      "   Resumes with numbers, percentages, and scale (e.g. $20k, 45%, 10k users) score up to 35% higher on modern ATS screening systems.\n\n" +
-      "4. Clean Single-Column Layout:\n" +
-      "   Avoid two-column tables, text boxes, and complex graphics that confuse older ATS parsers.";
-  }
-
-  // 3. Action verbs
-  if (query.includes('verb') || query.includes('action') || query.includes('words')) {
-    return "🚀 High-Impact Action Verbs to Replace Passive Words:\n\n" +
-      "• Instead of 'Worked on / Helped':\n" +
-      "  → Architected, Spearheaded, Engineered, Orchestrated, Delivered\n\n" +
-      "• Instead of 'Handled / Responsible for':\n" +
-      "  → Managed, Directed, Governed, Overhauled, Championed\n\n" +
-      "• Instead of 'Made faster / Changed':\n" +
-      "  → Optimized, Streamlined, Automated, Modernized, Refactored\n\n" +
-      "• Instead of 'Created / Built':\n" +
-      "  → Pioneered, Developed, Delivered, Deployed, Instituted";
-  }
-
-  // 4. Tech stack / Keywords
-  if (query.includes('keyword') || query.includes('stack') || query.includes('skills')) {
-    return "💻 Essential Tech Stack Keywords by Role:\n\n" +
-      "• Full Stack Engineer:\n" +
-      "  React.js, Next.js, TypeScript, Node.js, Express, REST APIs, GraphQL, PostgreSQL, MongoDB, Docker, CI/CD, Jest, Git.\n\n" +
-      "• Cloud & DevOps Engineer:\n" +
-      "  AWS (EC2, S3, Lambda, CloudFront), Kubernetes, Docker, Terraform, Ansible, Jenkins, GitHub Actions, Linux, Nginx, Prometheus, Grafana.\n\n" +
-      "• Data & AI Engineer:\n" +
-      "  Python, PyTorch, TensorFlow, Pandas, NumPy, SQL, Apache Spark, Kafka, MLOps, LLMs, LangChain, Vector Databases.";
-  }
-
-  // Default intelligent response
-  return "🤖 SmartHire AI Assistant Guidance:\n\n" +
-    "You asked: \"" + input + "\"\n\n" +
-    "Here is tailored advice to optimize your application:\n" +
-    "1. Target the specific Job Description: Tailor your professional summary to highlight the top 3 requirements the employer emphasizes.\n" +
-    "2. Quantify your achievements: Use the formula: Accomplished [X] measured by [Y], by doing [Z].\n" +
-    "3. Keep it concise: Limit your resume to 1-2 pages, with 3-5 high-impact bullet points per role.\n\n" +
-    "💡 Try asking:\n" +
-    "• 'Rewrite: Responsible for building the company login system'\n" +
-    "• 'How do I improve my ATS score?'\n" +
-    "• 'Best action verbs for software engineers'";
 }
 
 export default function WebLLMTest({ onNavigateHome }) {
-  const [inputText, setInputText] = useState('');
-  const [response, setResponse] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [messages, setMessages] = useState([]);
+  const [copiedIndex, setCopiedIndex] = useState(null);
 
-  const samplePrompts = [
-    "Rewrite: Worked on backend APIs and fixed database issues",
-    "How to boost my ATS score from 70% to 90%?",
-    "High-impact action verbs to replace 'worked on'",
-    "Essential keywords for Full Stack & Cloud Developer"
-  ];
+  const latestAnalysis = useMemo(() => loadLatestAnalysis(), []);
+  const initialPrompts = useMemo(() => getInitialAnalysisPrompts(latestAnalysis), [latestAnalysis]);
+  const [suggestedPrompts, setSuggestedPrompts] = useState(initialPrompts);
 
-  const handleAskAI = (overrideText) => {
-    const textToAsk = typeof overrideText === 'string' ? overrideText : inputText;
-    if (!textToAsk.trim()) return;
+  const latestResult = latestAnalysis?.fullData?.analysisResult;
 
-    setIsGenerating(true);
-    setResponse('');
+  const handleSelectPrompt = async (promptText) => {
+    const { reply, nextPrompts } = await askAssistantSmart({
+      prompt: promptText,
+      latestAnalysis
+    });
 
-    setTimeout(() => {
-      const result = generateAIAdvice(textToAsk);
-      setResponse(result);
-      setIsGenerating(false);
-    }, 120);
+    setMessages((prev) => [
+      ...prev,
+      { role: 'user', content: promptText },
+      { role: 'assistant', content: reply }
+    ]);
+    setSuggestedPrompts(nextPrompts);
   };
 
-  const handleCopy = () => {
-    if (!response) return;
-    navigator.clipboard.writeText(response);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = (text, idx) => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(idx);
+    setTimeout(() => setCopiedIndex(null), 2000);
+  };
+
+  const handleReset = () => {
+    setMessages([]);
+    setSuggestedPrompts(initialPrompts);
   };
 
   return (
-    <div className="webllm-container">
-      <div className="webllm-header">
-        <button onClick={onNavigateHome} className="back-btn">
-          <ArrowLeft size={16} style={{ marginRight: '6px' }} /> Back Home
-        </button>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <Sparkles size={24} color="#60a5fa" />
-          <h2 style={{ margin: 0 }}>SmartHire AI Career & Resume Assistant</h2>
-        </div>
-      </div>
-
-      <div className="status-box" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div>
-          <h4 style={{ margin: '0 0 4px 0', color: '#10B981', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Zap size={16} /> Engine Status: Active & Instant
-          </h4>
-          <span style={{ fontSize: '13px', color: '#9CA3AF' }}>
-            Built-in AI Resume Intelligence • Zero Download • Free Forever • No API Key Needed
-          </span>
-        </div>
-      </div>
-
-      {/* Quick Prompt Chips */}
-      <div style={{ marginBottom: '20px' }}>
-        <div style={{ fontSize: '13px', color: '#9CA3AF', marginBottom: '8px' }}>Quick Prompts:</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          {samplePrompts.map((p, idx) => (
-            <button
-              key={idx}
-              onClick={() => {
-                setInputText(p);
-                handleAskAI(p);
-              }}
-              style={{
-                background: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                color: '#E5E7EB',
-                padding: '6px 12px',
-                borderRadius: '20px',
-                fontSize: '12px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(59, 130, 246, 0.25)'}
-              onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'}
-            >
-              {p}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="chat-box">
-        <textarea
-          value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
-          placeholder="Paste a resume bullet point to rewrite, ask for ATS keywords, or career advice..."
-          rows={3}
-          disabled={isGenerating}
-        />
-        <button 
-          onClick={() => handleAskAI()} 
-          disabled={isGenerating || !inputText.trim()}
-          className="ask-btn"
-          style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-        >
-          {isGenerating ? <Zap size={16} /> : <Send size={16} />}
-          {isGenerating ? 'Analyzing...' : 'Ask AI'}
-        </button>
-      </div>
-
-      <div className="response-box" style={{ position: 'relative' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-          <h4 style={{ margin: 0, color: '#a78bfa', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Sparkles size={16} /> AI Assistant Response:
-          </h4>
-          {response && (
-            <button 
-              onClick={handleCopy}
-              style={{
-                background: copied ? '#059669' : 'rgba(255, 255, 255, 0.1)',
-                border: '1px solid rgba(255, 255, 255, 0.2)',
-                color: '#fff',
-                padding: '4px 10px',
-                borderRadius: '6px',
-                fontSize: '12px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              {copied ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy</>}
+    <div className="webllm-page">
+      <div className="webllm-container">
+        <div className="webllm-header">
+          <button onClick={onNavigateHome} className="back-btn">
+            <ArrowLeft size={16} /> Back Home
+          </button>
+          <div className="webllm-title-wrap">
+            <Sparkles size={24} color="#2563EB" />
+            <h2>SmartHire AI Career & Resume Assistant</h2>
+          </div>
+          {messages.length > 0 && (
+            <button onClick={handleReset} className="clear-btn header-reset-btn" type="button">
+              <RotateCcw size={14} /> Start Over
             </button>
           )}
         </div>
-        <div className="response-content" style={{ whiteSpace: 'pre-wrap', lineHeight: '1.7', color: '#F3F4F6' }}>
-          {response || (isGenerating ? '⚡ Analyzing with SmartHire Engine...' : 'Ask something above or click a quick prompt to receive instant AI guidance!')}
+
+        <div className="status-box">
+          <div>
+            <h4>
+              <Zap size={16} /> Guided Resume & Career Assistant
+            </h4>
+            <span className="status-subtitle">
+              {latestAnalysis ? (
+                <>
+                  <FileText size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                  Tailored to latest analysis: <strong>{latestAnalysis.resumeName}</strong>
+                  {latestResult
+                    ? ` (Match: ${latestResult.matchScore}% • ATS: ${latestResult.atsScore}%)`
+                    : ''}
+                </>
+              ) : (
+                'Click any prompt below for tailored resume, ATS, and interview guidance'
+              )}
+            </span>
+          </div>
+        </div>
+
+        {/* Conversation Thread */}
+        {messages.length > 0 && (
+          <div className="response-box" style={{ marginBottom: '20px' }}>
+            <div className="response-box__header">
+              <h4>
+                <Sparkles size={16} /> Guidance History
+              </h4>
+            </div>
+            <div className="chat-thread">
+              {messages.map((msg, idx) => (
+                <div
+                  key={idx}
+                  className={`chat-msg ${msg.role === 'user' ? 'chat-msg--user' : 'chat-msg--assistant'}`}
+                >
+                  <div className="chat-msg__meta">
+                    <span className="chat-msg__sender">
+                      {msg.role === 'user' ? 'Selected Prompt' : 'SmartHire AI'}
+                    </span>
+                    {msg.role === 'assistant' && (
+                      <button
+                        onClick={() => handleCopy(msg.content, idx)}
+                        className={`copy-btn ${copiedIndex === idx ? 'copy-btn--copied' : ''}`}
+                      >
+                        {copiedIndex === idx ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy</>}
+                      </button>
+                    )}
+                  </div>
+                  <div className="response-content">{msg.content}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Dynamic Suggested Prompts */}
+        <div className="prompts-card">
+          <div className="quick-prompts__label">
+            {messages.length === 0
+              ? latestAnalysis
+                ? `Recommended Prompts for ${latestAnalysis.resumeName}:`
+                : 'Choose a Prompt to Begin:'
+              : 'Suggested Next Prompts (Based on your previous question & resume analysis):'}
+          </div>
+          <div className="guided-prompts-grid">
+            {suggestedPrompts.map((p, idx) => (
+              <button
+                key={idx}
+                className="guided-prompt-btn"
+                onClick={() => handleSelectPrompt(p)}
+              >
+                <span>{p}</span>
+                <ArrowRight size={15} className="guided-prompt-arrow" />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

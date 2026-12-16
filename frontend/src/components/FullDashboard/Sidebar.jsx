@@ -1,18 +1,28 @@
 import React from 'react'
-import { LayoutGrid, Plus, FileText, BarChart3, History, Settings } from 'lucide-react'
+import { LayoutGrid, Plus, FileText, BarChart3, History, Settings, X } from 'lucide-react'
 import './Sidebar.css'
 
-export default function Sidebar({ onNavigateHome, currentView, onNewAnalysis, onNavigate }) {
+export default function Sidebar({ onNavigateHome, currentView, onNewAnalysis, onNavigate, isOpen, onClose }) {
   return (
-    <aside className="sidebar">
-      <div className="sidebar__logo-area" onClick={onNavigateHome} style={{ cursor: 'pointer' }}>
-        <div className="sidebar__logo-icon">
-          <LayoutGrid size={18} strokeWidth={2.5} color="#fff" />
+    <aside className={`sidebar ${isOpen ? 'sidebar--open' : ''}`}>
+      <div className="sidebar__top-row">
+        <div className="sidebar__logo-area" onClick={onNavigateHome} style={{ cursor: 'pointer' }}>
+          <div className="sidebar__logo-icon">
+            <LayoutGrid size={18} strokeWidth={2.5} color="#fff" />
+          </div>
+          <div className="sidebar__logo-text">
+            <h1>SmartHire AI</h1>
+            <span>Recruitment Suite</span>
+          </div>
         </div>
-        <div className="sidebar__logo-text">
-          <h1>SmartHire AI</h1>
-          <span>Recruitment Suite</span>
-        </div>
+        <button
+          type="button"
+          className="sidebar__close-btn"
+          onClick={onClose}
+          aria-label="Close navigation"
+        >
+          <X size={18} />
+        </button>
       </div>
 
       <button className="sidebar__new-btn" onClick={onNewAnalysis}>

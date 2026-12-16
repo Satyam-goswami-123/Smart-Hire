@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Download, Share2, Copy, Check, Star, ChevronRight, AlertCircle, Lightbulb, ArrowRight, Crown } from 'lucide-react';
+import { extractSkills, generateInterviewQuestions } from '../../utils/matchingEngine';
 import './ResumeAnalysis.css';
 
 /* Circular Progress Ring */
@@ -124,31 +125,12 @@ function CopyBtn({ text }) {
   );
 }
 
-const INTERVIEW_QS = {
-  Technical: [
-    'Explain the difference between monoliths and microservices architecture.',
-    'How would you design a highly scalable system?',
-    'What are the primary factors to optimize database query performance?',
-    'Explain CI/CD pipelines and tools you have used.',
-    'How do you manage concurrency and race conditions in production?',
-  ],
-  Behavioral: [
-    'Describe a time you led a cross-functional team under pressure.',
-    'How do you handle conflicting priorities between speed and code quality?',
-    'Tell me about a significant technical failure and what you learned.',
-    'How do you mentor junior developers and foster best practices?',
-  ],
-  'System Design': [
-    'Design a URL shortener like bit.ly with high availability.',
-    'Design a real-time notification service handling 100k messages/sec.',
-    'How would you architect a multi-tenant SaaS application?',
-    'Design a distributed caching and rate-limiting system.',
-  ],
-};
+const INTERVIEW_TABS = ['Technical', 'Behavioral', 'System Design'];
 
 /* MAIN COMPONENT */
 export default function ResumeAnalysis({ analysisData }) {
   const [showAllSuggestions, setShowAllSuggestions] = useState(false);
+  const [showAllQuestions, setShowAllQuestions] = useState(false);
   const [activeTab, setActiveTab] = useState('Technical');
 
   const resumeName = analysisData?.resume?.name || 'Uploaded_Resume.pdf';
@@ -248,13 +230,23 @@ export default function ResumeAnalysis({ analysisData }) {
   const impactScores = (result.impactScores && result.impactScores.length > 0)
     ? result.impactScores
     : [
-        { label: 'Technical Skills', pct: Math.min(100, Math.max(50, matchScore)), color: '#2563EB' },
-        { label: 'Projects & Portfolio', pct: 85, color: '#7C3AED' },
-        { label: 'Experience & Depth', pct: 75, color: '#059669' },
-        { label: 'Leadership & Initiative', pct: 60, color: '#F59E0B' },
-        { label: 'Quantifiable Results', pct: 45, color: '#EF4444' },
-        { label: 'ATS Formatting', pct: atsScore, color: '#0891B2' },
+        { label: 'Technical Skills', pct: matchScore, color: '#2563EB' },
+        { label: 'Projects & Portfolio', pct: checklistItems.find(i => i.text === 'Projects')?.ok ? Math.max(55, Math.round(atsScore * 0.9)) : 35, color: '#7C3AED' },
+        { label: 'Experience & Depth', pct: checklistItems.find(i => i.text === 'Work Experience')?.ok ? Math.max(55, Math.round(atsScore * 0.85)) : 35, color: '#059669' },
+        { label: 'Leadership & Initiative', pct: checklistItems.find(i => i.text === 'Action Verbs')?.ok ? 70 : 40, color: '#F59E0B' },
+        { label: 'Quantifiable Results', pct: checklistItems.find(i => i.text === 'Quantifiable Metrics')?.ok ? 72 : 25, color: '#EF4444' },
+        { label: 'ATS Formatting', pct: atsChecklistPct, color: '#0891B2' },
       ];
+
+  const jdTextForQs = analysisData?.jd?.text || '';
+  const jdSkillsForQs = jdTextForQs
+    ? extractSkills(jdTextForQs)
+    : Array.from(new Set([...matchedSkills, ...missingSkills]));
+  const interviewQuestions = (result.interviewQuestions && result.interviewQuestions.Technical?.length > 0)
+    ? result.interviewQuestions
+    : generateInterviewQuestions(jdSkillsForQs, matchedSkills, missingSkills, jdTextForQs);
+  const activeQuestions = interviewQuestions[activeTab] || [];
+  const visibleQuestions = showAllQuestions ? activeQuestions : activeQuestions.slice(0, 5);
 
   const roadmap = result.roadmap || {
     steps: [
@@ -511,25 +503,37 @@ export default function ResumeAnalysis({ analysisData }) {
         {/* Top Interview Questions */}
         <div className="ra-card">
           <h3 className="ra-card-title">🎯 Top Interview Questions <span className="ra-ai-chip">AI Generated</span></h3>
+          {interviewQuestions.detectedTechnologies?.length > 0 && (
+            <p className="ra-card-hint">
+              Tailored for JD stack: {interviewQuestions.detectedTechnologies.slice(0, 5).join(', ')}
+            </p>
+          )}
           <div className="ra-itabs">
-            {Object.keys(INTERVIEW_QS).map(tab => (
+            {INTERVIEW_TABS.map(tab => (
               <button
                 key={tab}
                 className={`ra-itab ${activeTab === tab ? 'active' : ''}`}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => {
+                  setActiveTab(tab);
+                  setShowAllQuestions(false);
+                }}
               >
                 {tab}
               </button>
             ))}
           </div>
           <ul className="ra-iq-list">
-            {INTERVIEW_QS[activeTab].map((q, i) => (
+            {visibleQuestions.map((q, i) => (
               <li key={i} className="ra-iq-item">
                 <span className="ra-iq-num">{i + 1}.</span>{q}
               </li>
             ))}
           </ul>
-          <button className="ra-link-btn">View All Questions <ChevronRight size={13} /></button>
+          {activeQuestions.length > 5 && (
+            <button className="ra-link-btn" onClick={() => setShowAllQuestions(!showAllQuestions)}>
+              {showAllQuestions ? 'Show Fewer Questions' : `View All ${activeQuestions.length} Questions`} <ChevronRight size={13} />
+            </button>
+          )}
         </div>
 
         {/* Premium Upgrade */}

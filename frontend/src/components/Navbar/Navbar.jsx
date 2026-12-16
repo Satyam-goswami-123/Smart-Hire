@@ -4,9 +4,8 @@ import './Navbar.css'
 
 const NAV_LINKS = ['Features', 'How it Works', 'Pricing']
 
-export default function Navbar({ onGetStarted, onWebLLMTest }) {
+export default function Navbar({ onGetStarted, onWebLLMTest, onSelectSection, onNavigateHome, activePage }) {
   const [scrolled, setScrolled] = useState(false)
-  const [activeLink, setActiveLink] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -19,7 +18,18 @@ export default function Navbar({ onGetStarted, onWebLLMTest }) {
     <nav className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`} role="navigation" aria-label="Main navigation">
       <div className="navbar__inner">
         {/* Logo */}
-        <a href="/" className="navbar__logo" aria-label="SmartHire AI Home">
+        <a
+          href="/"
+          className="navbar__logo"
+          aria-label="SmartHire AI Home"
+          onClick={(e) => {
+            if (onNavigateHome) {
+              e.preventDefault()
+              onNavigateHome()
+              setMenuOpen(false)
+            }
+          }}
+        >
           <span className="navbar__logo-icon" aria-hidden="true">
             <LayoutGrid size={18} strokeWidth={2.5} color="#fff" />
           </span>
@@ -28,24 +38,31 @@ export default function Navbar({ onGetStarted, onWebLLMTest }) {
 
         {/* Center nav links */}
         <ul className={`navbar__links ${menuOpen ? 'navbar__links--open' : ''}`}>
-          {NAV_LINKS.map((link) => (
-            <li key={link}>
-              <a
-                href={`#${link.toLowerCase().replace(/\s+/g, '-')}`}
-                className={`navbar__link ${activeLink === link ? 'navbar__link--active' : ''}`}
-                onClick={() => { setActiveLink(link); setMenuOpen(false) }}
-              >
-                {link}
-              </a>
-            </li>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const slug = link.toLowerCase().replace(/\s+/g, '-')
+            return (
+              <li key={link}>
+                <a
+                  href={`#${slug}`}
+                  className={`navbar__link ${activePage === slug ? 'navbar__link--active' : ''}`}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    if (onSelectSection) onSelectSection(slug)
+                    setMenuOpen(false)
+                  }}
+                >
+                  {link}
+                </a>
+              </li>
+            )
+          })}
         </ul>
 
         {/* Right actions */}
         <div className="navbar__actions">
           <button 
             className="navbar__login" 
-            style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#93C5FD', fontWeight: 500 }}
+            style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#2563EB', fontWeight: 600 }}
             onClick={onWebLLMTest}
           >
             AI Assistant

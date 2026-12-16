@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import Navbar from './components/Navbar/Navbar'
 import Hero from './components/Hero/Hero'
 import TrustedBy from './components/TrustedBy/TrustedBy'
+import LandingSections from './components/LandingSections/LandingSections'
 import Footer from './components/Footer/Footer'
 import FullDashboard from './components/FullDashboard/FullDashboard'
 import WebLLMTest from './components/WebLLMTest/WebLLMTest'
@@ -47,9 +48,43 @@ function App() {
     )
   }
 
+  if (['features', 'how-it-works', 'pricing'].includes(currentPage)) {
+    return (
+      <div className="app">
+        <Navbar
+          activePage={currentPage}
+          onGetStarted={() => setCurrentPage('dashboard')}
+          onWebLLMTest={() => setCurrentPage('webllm')}
+          onSelectSection={(slug) => {
+            setCurrentPage(slug)
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+          onNavigateHome={() => setCurrentPage('landing')}
+        />
+        <main>
+          <LandingSections
+            activeSection={currentPage}
+            onGetStarted={() => setCurrentPage('dashboard')}
+            onNavigateHome={() => setCurrentPage('landing')}
+          />
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
   return (
     <div className="app">
-      <Navbar onGetStarted={() => setCurrentPage('dashboard')} onWebLLMTest={() => setCurrentPage('webllm')} />
+      <Navbar
+        activePage={currentPage}
+        onGetStarted={() => setCurrentPage('dashboard')}
+        onWebLLMTest={() => setCurrentPage('webllm')}
+        onSelectSection={(slug) => {
+          setCurrentPage(slug)
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }}
+        onNavigateHome={() => setCurrentPage('landing')}
+      />
       <main>
         <Hero onGetStarted={() => setCurrentPage('dashboard')} />
         <TrustedBy />

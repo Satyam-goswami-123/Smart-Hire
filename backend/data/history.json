@@ -1,0 +1,488 @@
+[
+  {
+    "id": "analysis_1797368101631",
+    "resumeName": "resume_satyam.pdf",
+    "jobTitle": "Target Job Description",
+    "company": "Target Role",
+    "date": "Dec 16, 2026",
+    "timestamp": 1797368101691,
+    "score": 67,
+    "atsScore": 75,
+    "status": "Action Needed",
+    "type": "warning",
+    "fullData": {
+      "resume": {
+        "name": "resume_satyam.pdf"
+      },
+      "jd": {
+        "name": null,
+        "text": "react web python java next 1+year experince in web dev\r\n"
+      },
+      "analysisResult": {
+        "matchScore": 67,
+        "atsScore": 75,
+        "hiringProbability": "Medium",
+        "matchedSkills": [
+          "React",
+          "Java"
+        ],
+        "missingSkills": [
+          "Python"
+        ],
+        "resumeSkills": [
+          "React",
+          "React.js",
+          "HTML5",
+          "CSS3",
+          "JavaScript",
+          "ES6",
+          "Node.js",
+          "Express",
+          "Express.js",
+          "MongoDB",
+          "MySQL",
+          "Firebase",
+          "AWS",
+          "Vercel",
+          "LLM",
+          "Java",
+          "Git",
+          "GitHub",
+          "Postman",
+          "JWT",
+          "UI"
+        ],
+        "totalJdSkills": 3,
+        "checklist": {
+          "items": [
+            {
+              "text": "Contact Information",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Professional Summary",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Skills Section",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Work Experience",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Education",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Projects",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Certifications",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Action Verbs",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Quantifiable Metrics",
+              "ok": false,
+              "warning": true
+            },
+            {
+              "text": "LinkedIn/GitHub",
+              "ok": false,
+              "warning": true
+            }
+          ],
+          "checklistScore": 80,
+          "metricsMatches": [],
+          "verbCount": 4,
+          "hasEmail": true,
+          "hasPhone": true,
+          "hasLinks": false
+        },
+        "strengths": [
+          "Matches 2 key technical requirements: React, Java.",
+          "Hands-on Projects section clearly listed with practical demonstrations.",
+          "Complete and accessible contact credentials ready for HR screening.",
+          "Strong action verbs utilized across professional experiences."
+        ],
+        "improvements": [
+          "Target missing requirements: Python.",
+          "Add quantifiable metrics (e.g. 40% faster, 10k users) to demonstrate impact.",
+          "Add clickable links to your LinkedIn profile and GitHub repository."
+        ],
+        "aiSuggestions": [
+          {
+            "issue": "Missing critical JD technical requirements: Python.",
+            "why": "The Job Description specifically highlights Python. Without these explicit keywords in your experience or projects, automated ATS scanners may rank your resume lower.",
+            "optimized": "Designed and delivered production features using Python, improving system reliability to 99.9% and cutting release turnaround time by 35%."
+          },
+          {
+            "issue": "Limited quantifiable business impact and metrics in project bullets.",
+            "why": "Hiring managers look for measurable results. Stating 'improved performance' is weak; stating 'reduced database latency by 45%' demonstrates exact commercial impact.",
+            "optimized": "Streamlined core application pipeline, reducing response latency by 42% and successfully supporting 15,000+ daily active users without downtime."
+          },
+          {
+            "issue": "Need stronger technical ownership and modern delivery practices.",
+            "why": "Top engineering roles favor candidates who show ownership of architecture, automated testing, and cross-functional delivery.",
+            "optimized": "Spearheaded end-to-end refactoring of legacy modules into modular, test-covered components, cutting recurring bugs by 30% and accelerating team onboarding."
+          }
+        ],
+        "skillReplacements": [
+          {
+            "current": "React",
+            "suggested": "React.js / Next.js (Hooks, SSR & Performance Optimization)"
+          },
+          {
+            "current": "JavaScript",
+            "suggested": "Modern JavaScript (ES6+, Async Patterns & TypeScript)"
+          },
+          {
+            "current": "Node.js",
+            "suggested": "Node.js (Async Event-Driven Architecture & REST/Streams)"
+          },
+          {
+            "current": "MongoDB",
+            "suggested": "MongoDB (NoSQL Document Modeling & Aggregations)"
+          },
+          {
+            "current": "MySQL",
+            "suggested": "MySQL (Relational Modeling & Query Performance Tuning)"
+          },
+          {
+            "current": "AWS",
+            "suggested": "AWS Cloud Services (EC2, S3, Lambda, IAM)"
+          }
+        ],
+        "impactScores": [
+          {
+            "label": "Technical Skills",
+            "pct": 71,
+            "color": "#2563EB"
+          },
+          {
+            "label": "Projects & Portfolio",
+            "pct": 85,
+            "color": "#7C3AED"
+          },
+          {
+            "label": "Experience & Depth",
+            "pct": 63,
+            "color": "#059669"
+          },
+          {
+            "label": "Leadership & Initiative",
+            "pct": 51,
+            "color": "#F59E0B"
+          },
+          {
+            "label": "Quantifiable Results",
+            "pct": 10,
+            "color": "#EF4444"
+          },
+          {
+            "label": "ATS Formatting",
+            "pct": 85,
+            "color": "#0891B2"
+          }
+        ],
+        "roadmap": {
+          "steps": [
+            {
+              "step": 1,
+              "action": "Add key missing skills: Python",
+              "gain": "+6%"
+            },
+            {
+              "step": 2,
+              "action": "Incorporate metrics (percentages, speed, scale) into your experience bullets",
+              "gain": "+5%"
+            },
+            {
+              "step": 3,
+              "action": "Include LinkedIn, GitHub, and explicit Education/Skills section titles",
+              "gain": "+4%"
+            },
+            {
+              "step": 4,
+              "action": "Highlight cloud, automated testing, or production deployment workflows",
+              "gain": "+3%"
+            }
+          ],
+          "totalGain": "+18%",
+          "expectedScore": 85
+        },
+        "interviewQuestions": {
+          "Technical": [
+            "How does React's reconciliation algorithm and Virtual DOM diffing decide when to re-render components, and why are stable keys critical in lists?",
+            "Explain Python's Global Interpreter Lock (GIL) and when to choose asyncio, threading, or multiprocessing for I/O-bound vs. CPU-bound workloads.",
+            "Explain the JVM memory model (Heap, Metaspace, Stack), garbage collection generations, and how to diagnose OutOfMemoryError.",
+            "Explain common causes of stale closures and infinite loops inside React's useEffect, and how cleanup functions prevent memory leaks.",
+            "How do Python decorators, generators (yield), and context managers (with / __enter__ / __exit__) work under the hood?",
+            "Compare HashMap, ConcurrentHashMap, and Synchronized collections, including how hash collisions and treeification work in Java 8+.",
+            "When should you optimize React components with React.memo, useMemo, and useCallback--and when can premature memoization hurt performance?",
+            "Explain mutable default arguments, shallow vs. deep copy, and Python memory management / reference counting + garbage collection."
+          ],
+          "Behavioral": [
+            "Tell me about a challenging technical problem you solved while building with React. What tradeoffs did you consider?",
+            "The job description emphasizes Python. Describe a time you had to quickly learn an unfamiliar technology under a tight deadline.",
+            "Describe a time you discovered a performance bottleneck or production bug in Python--how did you communicate and resolve it?",
+            "Tell me about a disagreement with a teammate or product manager over technical architecture or code quality, and how you aligned on a solution.",
+            "Share an example of when you took ownership beyond your assigned tickets to improve reliability, developer velocity, or user experience.",
+            "How do you balance shipping features quickly against writing tests, documentation, and paying down technical debt?"
+          ],
+          "System Design": [
+            "Design a high-performance, real-time analytics dashboard using React supporting 10k+ live rows, client caching, and optimistic UI updates.",
+            "Architect a multi-tenant web frontend in React with role-based access control, code splitting, and sub-second First Contentful Paint.",
+            "Design a scalable React API and a relational database schema for an e-commerce checkout service with idempotency, rate limiting, and Redis caching.",
+            "Design a real-time notification and job-queue system handling 100k events/min with retries, dead-letter queues, and zero duplicate deliveries.",
+            "Design a URL shortener like bit.ly with custom aliases, analytics tracking, and high read availability.",
+            "Design a distributed rate limiter and API gateway protecting downstream services from traffic spikes."
+          ],
+          "detectedTechnologies": [
+            "React",
+            "Python",
+            "Java"
+          ]
+        },
+        "engine": "SmartHire Built-in Engine v4 (Instant & Free)"
+      }
+    }
+  },
+  {
+    "id": "analysis_1797345329153",
+    "resumeName": "resume_satyam.pdf",
+    "jobTitle": "Target Job Description",
+    "company": "Target Role",
+    "date": "Dec 15, 2026",
+    "timestamp": 1797345329261,
+    "score": 0,
+    "atsScore": 48,
+    "status": "Action Needed",
+    "type": "warning",
+    "fullData": {
+      "resume": {
+        "name": "resume_satyam.pdf"
+      },
+      "jd": {
+        "name": null,
+        "text": "*QUALIMATRIX TECHNOLOGIES PVT. LTD.* HIRING || *CDGI / CDIPS* || Branch: *BTech(All Branch) / MBA / MCA / BBA / BCom / BCA* || Batch: *2027 Passout* || Package @ *2.5 LPA*\r\n\r\n*About Company:*\r\nQualimatrix Technologies Pvt. Ltd. is offering an internship opportunity in Business Development, providing students with practical exposure to B2B business development, enterprise sales, lead generation, and client relationship management. The internship focuses on developing professional sales skills and understanding business strategies.\r\n\r\n*Company:* Qualimatrix Technologies Pvt. Ltd.\r\n*Role:* Business Development Executive Intern\r\n*Location:* Indore (On-site)\r\n*Internship Duration:* 6 Months\r\n*Stipend:* ₹10,000 per month\r\n*PPO / Package:* ₹1.8 LPA – ₹2.5 LPA, based on performance\r\n*Eligibility:* BTech / MCA / MBA / BBA / BCom\r\n\r\n*Available Position:*\r\n*1.  Business Development Executive Intern*\r\n\r\n*Roles & Responsibilities:*\r\n1. B2B business development and enterprise sales\r\n2. Lead generation and market research\r\n3. LinkedIn prospecting and email outreach\r\n4. Client communication and relationship management\r\n5. Sales pipeline management and business strategy\r\n\r\n*Required Skills:*\r\n- Good verbal and written communication skills.\r\n- Strong interpersonal and relationship management skills.\r\n- Interest in sales and business development.\r\n- Basic understanding of B2B sales and lead generation.\r\n- Knowledge of LinkedIn prospecting and email outreach.\r\n- Good negotiation and convincing skills.\r\n- Strong analytical and market research abilities.\r\n- Self-motivated and target-oriented approach.\r\n\r\n*Internship Details:*\r\n1. Internship Duration: 6 Months.\r\n2. Monthly Fixed Stipend: ₹10,000.\r\n3. Work Location: Indore, Madhya Pradesh.\r\n4. Work Mode: Work From Office (On-site).\r\n5. Full-Time Opportunity based on internship performance.\r\n\r\n*Important Instructions:*\r\n1. Candidates should be interested in sales and business development.\r\n2. Candidates must be willing to work from the Indore office.\r\n3. Candidates should be comfortable with the six-month internship.\r\n4. Candidates must possess good communication and interpersonal skills.\r\n5. PPO opportunities will be based on individual performance.\r\n\r\n*Registration Link:* https://forms.gle/twbDk9X5JGQ9MwB5A\r\n_*Last Date for Registration: 16th Dec 2026 Before 9:00 AM*_\r\n\r\n*Regards,*\r\n*Team – Training & Placement*"
+      },
+      "analysisResult": {
+        "matchScore": 0,
+        "atsScore": 48,
+        "hiringProbability": "Low",
+        "matchedSkills": [],
+        "missingSkills": [
+          "Communication"
+        ],
+        "resumeSkills": [
+          "React",
+          "React.js",
+          "HTML5",
+          "CSS3",
+          "JavaScript",
+          "ES6",
+          "Node.js",
+          "Express",
+          "Express.js",
+          "MongoDB",
+          "MySQL",
+          "Firebase",
+          "AWS",
+          "Vercel",
+          "LLM",
+          "Java",
+          "Git",
+          "GitHub",
+          "Postman",
+          "JWT",
+          "UI"
+        ],
+        "totalJdSkills": 1,
+        "checklist": {
+          "items": [
+            {
+              "text": "Contact Information",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Professional Summary",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Skills Section",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Work Experience",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Education",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Projects",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Certifications",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Action Verbs",
+              "ok": true,
+              "warning": false
+            },
+            {
+              "text": "Quantifiable Metrics",
+              "ok": false,
+              "warning": true
+            },
+            {
+              "text": "LinkedIn/GitHub",
+              "ok": false,
+              "warning": true
+            }
+          ],
+          "checklistScore": 80,
+          "metricsMatches": [],
+          "verbCount": 4
+        },
+        "strengths": [
+          "Hands-on Projects section clearly listed with practical demonstrations.",
+          "Complete and accessible contact credentials ready for HR screening.",
+          "Strong action verbs utilized across professional experiences."
+        ],
+        "improvements": [
+          "Target missing requirements: Communication.",
+          "Add quantifiable metrics (e.g. 40% faster, 10k users) to demonstrate impact.",
+          "Add clickable links to your LinkedIn profile and GitHub repository."
+        ],
+        "aiSuggestions": [
+          {
+            "issue": "Missing critical JD skill requirements: Communication.",
+            "why": "The Job Description specifically highlights Communication. Without these explicit keywords, automated ATS scanners may score your resume below the screening threshold.",
+            "optimized": "Architected and deployed scalable microservices using Communication, improving system reliability to 99.9% and decreasing build and deployment cycles by 35%."
+          },
+          {
+            "issue": "Limited quantifiable business impact and metrics in project bullets.",
+            "why": "Hiring managers look for measurable results. Stating 'improved performance' is weak; stating 'reduced database latency by 45%' demonstrates exact commercial impact.",
+            "optimized": "Streamlined core application pipeline, reducing response latency by 42% and successfully supporting 15,000+ daily active users without downtime."
+          },
+          {
+            "issue": "Need stronger technical leadership and modern delivery practices.",
+            "why": "Top engineering roles favor candidates who show ownership of architecture, automated testing, and cross-functional delivery.",
+            "optimized": "Spearheaded end-to-end refactoring of legacy modules into modular services, cutting technical debt by 30% and onboarding 4 junior engineers."
+          }
+        ],
+        "skillReplacements": [
+          {
+            "current": "React",
+            "suggested": "React.js / Next.js (SSR & App Router)"
+          },
+          {
+            "current": "JavaScript",
+            "suggested": "Modern JavaScript (ES6+, TypeScript)"
+          },
+          {
+            "current": "Node.js",
+            "suggested": "Node.js (Async Event-Driven Architecture)"
+          },
+          {
+            "current": "MongoDB",
+            "suggested": "MongoDB (NoSQL Document Modeling & Aggregations)"
+          },
+          {
+            "current": "AWS",
+            "suggested": "AWS Cloud Services (EC2, S3, Lambda, CloudFront)"
+          },
+          {
+            "current": "Java",
+            "suggested": "Core Java (Multithreading & Spring Boot)"
+          }
+        ],
+        "impactScores": [
+          {
+            "label": "Technical Skills",
+            "pct": 45,
+            "color": "#2563EB"
+          },
+          {
+            "label": "Projects & Portfolio",
+            "pct": 85,
+            "color": "#7C3AED"
+          },
+          {
+            "label": "Experience & Depth",
+            "pct": 80,
+            "color": "#059669"
+          },
+          {
+            "label": "Leadership & Initiative",
+            "pct": 75,
+            "color": "#F59E0B"
+          },
+          {
+            "label": "Quantifiable Results",
+            "pct": 40,
+            "color": "#EF4444"
+          },
+          {
+            "label": "ATS Formatting",
+            "pct": 48,
+            "color": "#0891B2"
+          }
+        ],
+        "roadmap": {
+          "steps": [
+            {
+              "step": 1,
+              "action": "Add key missing skills: Communication",
+              "gain": "+6%"
+            },
+            {
+              "step": 2,
+              "action": "Incorporate metrics (percentages, speed, scale) into your experience bullets",
+              "gain": "+5%"
+            },
+            {
+              "step": 3,
+              "action": "Include LinkedIn, GitHub, and explicit Education/Skills section titles",
+              "gain": "+4%"
+            },
+            {
+              "step": 4,
+              "action": "Highlight cloud, automated testing, or production deployment workflows",
+              "gain": "+3%"
+            }
+          ],
+          "totalGain": "+18%",
+          "expectedScore": 18
+        },
+        "engine": "SmartHire Built-in Engine v3 (Instant & Free)"
+      }
+    }
+  }
+]

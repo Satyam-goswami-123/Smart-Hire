@@ -1,4 +1,4 @@
-﻿const { GoogleGenerativeAI } = require("@google/generative-ai");
+const { GoogleGenerativeAI } = require("@google/generative-ai");
 
 async function analyzeWithGemini(resumeText, jdText) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -62,4 +62,26 @@ Return ONLY this JSON (no markdown, no extra text):
   };
 }
 
-module.exports = { analyzeWithGemini };
+async function askAssistantWithGemini(prompt, context = null) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+
+  const genAI = new GoogleGenerativeAI(apiKey);
+  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+
+  const contextBlock = context
+    ? `\nCandidate Context (latest resume analysis): Resume="${context.resumeName || "Resume"}", MatchScore=${context.matchScore ?? "N/A"}%, ATSScore=${context.atsScore ?? "N/A"}%, MatchedSkills=[${(context.matchedSkills || []).join(", ")}], MissingSkills=[${(context.missingSkills || []).join(", ")}].\n`
+    : "";
+
+  const fullPrompt =
+    `You are SmartHire AI Career & Resume Assistant, an expert senior software engineer, technical interviewer, and ATS resume coach.\n` +
+    `Answer clearly, concisely, and accurately with practical, actionable bullet points tailored directly to the user's question and technologies.\n` +
+    contextBlock +
+    `\nUser Question:\n${String(prompt).slice(0, 2000)}`;
+
+  const result = await model.generateContent(fullPrompt);
+  const text = result.response.text();
+  return text ? text.trim() : null;
+}
+
+module.exports = { analyzeWithGemini, askAssistantWithGemini };

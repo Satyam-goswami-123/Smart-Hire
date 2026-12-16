@@ -354,7 +354,7 @@ export default function UploadSection({ onAnalyze, onResumeChange, onJdChange })
           {isAnalyzing ? (
             <Loader2 size={16} className="spin-icon" />
           ) : (
-            <span className="upload-footer__stars">âœ¨</span>
+            <span className="upload-footer__stars">✨</span>
           )}
           {isAnalyzing ? 'Analyzing...' : 'Analyze Resume'}
         </button>

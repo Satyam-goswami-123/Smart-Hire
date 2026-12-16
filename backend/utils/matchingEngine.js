@@ -1,5 +1,5 @@
 // ============================================================
-// SmartHire AI � Built-in Intelligent Analysis Engine v3
+// SmartHire AI - Built-in Intelligent Analysis Engine v4
 // Zero API Key, Zero Cost, 100% Instant & Offline
 // ============================================================
 
@@ -49,6 +49,7 @@ const SKILLS_DB = {
 };
 
 const ALL_SKILLS = Object.values(SKILLS_DB).flat();
+const SOFT_SKILL_SET = new Set(SKILLS_DB.soft_skills.map(s => s.toLowerCase()));
 
 // Regex patterns for section headers
 const SECTION_PATTERNS = {
@@ -70,6 +71,313 @@ const ACTION_VERBS = [
   "accelerated", "integrated", "managed", "collaborated", "launched", "executed"
 ];
 
+// Skill alias normalization for interview question & domain matching
+const SKILL_ALIASES = {
+  "react.js": "react",
+  "react": "react",
+  "next.js": "nextjs",
+  "vue.js": "vue",
+  "vue": "vue",
+  "nuxt.js": "vue",
+  "angular": "angular",
+  "svelte": "frontend",
+  "javascript": "javascript",
+  "es6": "javascript",
+  "typescript": "typescript",
+  "html": "html_css",
+  "html5": "html_css",
+  "css": "html_css",
+  "css3": "html_css",
+  "sass": "html_css",
+  "scss": "html_css",
+  "tailwind": "tailwind",
+  "tailwind css": "tailwind",
+  "redux": "redux",
+  "zustand": "redux",
+  "node.js": "nodejs",
+  "express": "express",
+  "express.js": "express",
+  "nestjs": "nodejs",
+  "fastify": "nodejs",
+  "python": "python",
+  "django": "django",
+  "flask": "flask",
+  "fastapi": "fastapi",
+  "java": "java",
+  "spring": "spring",
+  "spring boot": "spring",
+  "go": "go",
+  "golang": "go",
+  "rust": "rust",
+  "c++": "cpp",
+  "c#": "csharp",
+  ".net": "csharp",
+  "asp.net": "csharp",
+  "php": "php",
+  "laravel": "php",
+  "sql": "sql",
+  "postgresql": "postgresql",
+  "postgres": "postgresql",
+  "mysql": "mysql",
+  "sql server": "sql",
+  "oracle": "sql",
+  "sqlite": "sql",
+  "mongodb": "mongodb",
+  "mongoose": "mongodb",
+  "nosql": "mongodb",
+  "redis": "redis",
+  "elasticsearch": "elasticsearch",
+  "graphql": "graphql",
+  "rest api": "rest",
+  "restful": "rest",
+  "api": "rest",
+  "websocket": "websocket",
+  "microservices": "microservices",
+  "kafka": "kafka",
+  "rabbitmq": "kafka",
+  "docker": "docker",
+  "kubernetes": "kubernetes",
+  "aws": "aws",
+  "aws lambda": "aws",
+  "azure": "azure",
+  "gcp": "gcp",
+  "google cloud": "gcp",
+  "ci/cd": "cicd",
+  "github actions": "cicd",
+  "gitlab ci": "cicd",
+  "jenkins": "cicd",
+  "terraform": "terraform",
+  "linux": "linux",
+  "git": "git",
+  "github": "git",
+  "machine learning": "ml",
+  "scikit-learn": "ml",
+  "data science": "ml",
+  "deep learning": "dl",
+  "tensorflow": "dl",
+  "pytorch": "dl",
+  "keras": "dl",
+  "nlp": "nlp",
+  "llm": "llm",
+  "langchain": "llm",
+  "hugging face": "llm",
+  "generative ai": "llm",
+  "rag": "llm",
+  "vector db": "llm",
+  "pandas": "data",
+  "numpy": "data",
+  "data analysis": "data",
+  "data engineering": "data",
+  "flutter": "mobile",
+  "dart": "mobile",
+  "react native": "reactnative",
+  "kotlin": "mobile",
+  "swift": "mobile",
+  "jest": "testing",
+  "cypress": "testing",
+  "selenium": "testing",
+  "playwright": "testing",
+  "unit testing": "testing",
+  "integration testing": "testing",
+  "tdd": "testing"
+};
+
+const TECH_QUESTION_BANK = {
+  react: [
+    "How does React's reconciliation algorithm and Virtual DOM diffing decide when to re-render components, and why are stable keys critical in lists?",
+    "Explain common causes of stale closures and infinite loops inside React's useEffect, and how cleanup functions prevent memory leaks.",
+    "When should you optimize React components with React.memo, useMemo, and useCallback--and when can premature memoization hurt performance?",
+    "Compare React Server Components, Server-Side Rendering (SSR), and Client-Side Rendering (CSR) in terms of hydration, bundle size, and SEO."
+  ],
+  nextjs: [
+    "Explain the difference between Next.js App Router Server Components and Client Components, and how data fetching and caching behave across both.",
+    "How do SSR, SSG, and Incremental Static Regeneration (ISR) work in Next.js, and how do you decide which strategy fits a route?",
+    "How do you handle authentication, middleware protection, and streaming suspense boundaries in Next.js applications?"
+  ],
+  javascript: [
+    "Explain the JavaScript Event Loop, call stack, microtask queue (Promises), and macrotask queue (setTimeout) execution order.",
+    "How do closures, lexical scoping, and the 'this' binding rules (call, apply, bind, arrow functions) work in JavaScript?",
+    "Compare Promise.all, Promise.allSettled, Promise.race, and async/await error handling patterns in production codebases.",
+    "How do you detect and fix memory leaks (detached DOM nodes, unremoved listeners, growing closures) in a long-running JS app?"
+  ],
+  typescript: [
+    "What is the difference between 'type' aliases and 'interface' in TypeScript, and when do generics with constraints improve API safety?",
+    "Explain discriminated unions, type guards (is / in / typeof), and utility types (Partial, Pick, Omit, Record) with real use cases.",
+    "How does 'unknown' differ from 'any' and 'never' in TypeScript, and how do you type strict async API responses safely?"
+  ],
+  html_css: [
+    "Explain the CSS Box Model, stacking contexts (z-index), and how Flexbox vs. CSS Grid solve different layout problems.",
+    "What is the browser Critical Rendering Path, and how do CSS specificity, layout shifts (CLS), and semantic HTML/ARIA impact UX and accessibility?",
+    "How do you build responsive, accessible UIs without layout overflow across mobile and desktop breakpoints?"
+  ],
+  tailwind: [
+    "How does Tailwind CSS's JIT engine purge unused styles in production, and how do you structure reusable component variants cleanly?"
+  ],
+  redux: [
+    "Compare Redux Toolkit (slices, createAsyncThunk, RTK Query) with React Context and Zustand for global vs. server state management.",
+    "How do normalized state shapes and memoized selectors prevent unnecessary re-renders in large frontend applications?"
+  ],
+  vue: [
+    "Explain Vue 3's Reactivity system (ref vs. reactive, Proxy-based tracking) and the Composition API lifecycle compared to Options API.",
+    "How do computed properties differ from watchers in Vue, and how do you manage shared state with Pinia?"
+  ],
+  angular: [
+    "Explain Angular's change detection strategies (Default vs. OnPush), Signals, and how RxJS operators like switchMap vs. mergeMap handle async streams.",
+    "How does Angular's hierarchical Dependency Injection system resolve providers across modules and standalone components?"
+  ],
+  nodejs: [
+    "How does Node.js handle thousands of concurrent I/O operations on a single thread using libuv, and when should you offload work to Worker Threads?",
+    "Compare process.nextTick, setImmediate, and Promise microtasks in Node.js, and explain how backpressure works with Node Streams.",
+    "How do you structure Express/Node.js error-handling middleware, graceful shutdowns (SIGTERM), and protection against event-loop blocking?"
+  ],
+  express: [
+    "Explain how Express middleware execution order works, including error-handling middleware (4-argument signature) and async route error propagation.",
+    "How do you secure an Express API against common threats (CORS misconfigurations, rate limiting, helmet headers, input validation, JWT expiry)?"
+  ],
+  python: [
+    "Explain Python's Global Interpreter Lock (GIL) and when to choose asyncio, threading, or multiprocessing for I/O-bound vs. CPU-bound workloads.",
+    "How do Python decorators, generators (yield), and context managers (with / __enter__ / __exit__) work under the hood?",
+    "Explain mutable default arguments, shallow vs. deep copy, and Python memory management / reference counting + garbage collection.",
+    "How do list/dict comprehensions, *args/**kwargs, and type hints improve Python code readability and performance?"
+  ],
+  django: [
+    "How do you prevent N+1 query problems in Django ORM using select_related and prefetch_related?",
+    "Explain Django's request-response lifecycle (Middleware, URLs, Views, Signals) and how transactions/migrations are safely managed in production."
+  ],
+  flask: [
+    "Explain Flask's Application Context vs. Request Context, Blueprints architecture, and how you scale a Flask app behind Gunicorn workers."
+  ],
+  fastapi: [
+    "How does FastAPI combine ASGI, async/await endpoints, and Pydantic models for automatic validation and high throughput?",
+    "When should a FastAPI route be defined with 'async def' vs. 'def' (threadpool execution), and how does Dependency Injection work?"
+  ],
+  java: [
+    "Explain the JVM memory model (Heap, Metaspace, Stack), garbage collection generations, and how to diagnose OutOfMemoryError.",
+    "Compare HashMap, ConcurrentHashMap, and Synchronized collections, including how hash collisions and treeification work in Java 8+.",
+    "Explain Java multithreading primitives (synchronized, volatile, ReentrantLock, ExecutorService, CompletableFuture) and deadlock prevention."
+  ],
+  spring: [
+    "Explain Spring IoC container, bean scopes (singleton, prototype, request), and constructor vs. field dependency injection.",
+    "How does Spring Boot's @Transactional proxy mechanism work, what are common pitfalls (self-invocation, checked exceptions), and how do you fix N+1 JPA queries?",
+    "How do you design global exception handling (@ControllerAdvice), validation, and stateless JWT security filters in Spring Boot?"
+  ],
+  go: [
+    "Explain Go's goroutines, M:N scheduler, and buffered vs. unbuffered channels--and how do you prevent goroutine leaks using context.Context?",
+    "How do Go interfaces (implicit satisfaction), error wrapping, and slices (length vs. capacity) work internally?"
+  ],
+  rust: [
+    "Explain Rust's ownership, borrowing, and lifetime rules--and how they guarantee memory safety without a garbage collector."
+  ],
+  cpp: [
+    "Compare stack vs. heap allocation, RAII, and smart pointers (unique_ptr, shared_ptr, weak_ptr) in modern C++.",
+    "Explain virtual functions, vtables, move semantics (rvalue references), and preventing memory leaks or dangling pointers."
+  ],
+  csharp: [
+    "Explain async/await and Task scheduling in C#/.NET, middleware pipelines in ASP.NET Core, and Dependency Injection lifetimes (Transient, Scoped, Singleton)."
+  ],
+  php: [
+    "Explain PHP-FPM request lifecycle, Laravel's Service Container and Eloquent eager loading to prevent N+1 queries."
+  ],
+  sql: [
+    "Compare INNER, LEFT, and CROSS JOINs, and explain when to use window functions (ROW_NUMBER, RANK, LAG) instead of GROUP BY.",
+    "How do B-Tree indexes speed up queries, when do indexes slow down writes, and how do you read an EXPLAIN execution plan?",
+    "Explain ACID properties and transaction isolation levels (Read Committed, Repeatable Read, Serializable) and phantom reads."
+  ],
+  postgresql: [
+    "How do you diagnose and optimize a slow PostgreSQL query using EXPLAIN ANALYZE, composite/partial indexes, and vacuuming (MVCC)?",
+    "Compare JSONB indexing (GIN) vs. normalized relational tables in PostgreSQL, and explain connection pooling (PgBouncer)."
+  ],
+  mysql: [
+    "Explain InnoDB's clustered primary index vs. secondary indexes, row-level locking, and deadlock resolution in MySQL.",
+    "How do you optimize slow MySQL queries using EXPLAIN, covering indexes, and pagination without deep OFFSET scans?"
+  ],
+  mongodb: [
+    "In MongoDB schema design, how do you decide between embedding documents vs. referencing collections, and avoid the 16MB document limit?",
+    "Explain how MongoDB compound indexes (ESR rule: Equality, Sort, Range) and aggregation pipelines affect read latency."
+  ],
+  redis: [
+    "Compare Redis caching patterns (Cache-Aside, Write-Through, Write-Behind) and how you prevent cache stampede, cache penetration, and stale data.",
+    "Explain Redis data structures (Sorted Sets, Hashes, Streams), TTL eviction policies, and distributed locking considerations."
+  ],
+  elasticsearch: [
+    "How do inverted indexes, analyzers/tokenizers, and sharding work in Elasticsearch to deliver fast full-text search?"
+  ],
+  graphql: [
+    "How does GraphQL solve over-fetching/under-fetching compared to REST, and how do you prevent the N+1 problem using DataLoader and query depth limiting?"
+  ],
+  rest: [
+    "What makes a REST API truly idempotent and resilient (HTTP status codes, pagination, rate limiting, versioning, and structured error contracts)?"
+  ],
+  websocket: [
+    "Compare WebSockets, Server-Sent Events (SSE), and HTTP long-polling--and how do you scale WebSocket connections across multiple backend instances?"
+  ],
+  microservices: [
+    "Compare monolithic vs. microservices architecture, and explain how to handle distributed transactions (Saga pattern / outbox) and circuit breakers.",
+    "How do service discovery, API gateways, and distributed tracing (correlation IDs) work in a microservices ecosystem?"
+  ],
+  kafka: [
+    "Explain Kafka topics, partitions, consumer groups, and offset commits--and how Kafka guarantees ordering and at-least-once delivery."
+  ],
+  docker: [
+    "How do Docker multi-stage builds, layer caching, and non-root users reduce image size and improve container security?",
+    "Explain the difference between Docker CMD vs. ENTRYPOINT, bind mounts vs. volumes, and bridge vs. host networking."
+  ],
+  kubernetes: [
+    "Explain Kubernetes Pods, Deployments, Services (ClusterIP, NodePort, LoadBalancer), and how Horizontal Pod Autoscaler (HPA) scales workloads.",
+    "How do liveness, readiness, and startup probes work in Kubernetes, and how do you perform zero-downtime rolling updates?"
+  ],
+  aws: [
+    "Compare AWS EC2, ECS/Fargate, and AWS Lambda--how do you choose based on cold starts, execution duration, and traffic patterns?",
+    "Explain how VPC subnets (public vs. private), Security Groups, IAM least-privilege roles, and S3 presigned URLs secure cloud architectures.",
+    "How do you design high availability and cost optimization across AWS S3, CloudFront, RDS Multi-AZ, and SQS?"
+  ],
+  azure: [
+    "How do Azure App Service, AKS, Azure Functions, and Managed Identities work together to run secure, scalable cloud workloads?"
+  ],
+  gcp: [
+    "Compare Google Cloud Run, GKE, and Cloud Functions, and explain IAM service accounts and Cloud Storage lifecycle policies."
+  ],
+  cicd: [
+    "How do you design a fast, reliable CI/CD pipeline (linting, unit/integration tests, build caching, artifact signing, canary/blue-green rollouts)?"
+  ],
+  terraform: [
+    "Explain Terraform state locking, remote backends, modules, and how to safely review 'terraform plan' diffs before production applies."
+  ],
+  linux: [
+    "How do you troubleshoot high CPU, memory pressure, disk I/O bottlenecks, or stuck ports on a Linux server using CLI tools?"
+  ],
+  git: [
+    "Compare 'git merge' vs. 'git rebase', explain how you resolve complex merge conflicts safely, and describe your team's branching/release workflow."
+  ],
+  ml: [
+    "Explain the bias-variance tradeoff, regularization (L1 vs. L2), and how you handle class imbalance using precision, recall, F1, and PR-AUC.",
+    "How do you prevent data leakage during cross-validation, feature scaling, and train/validation/test splitting?"
+  ],
+  dl: [
+    "Explain vanishing/exploding gradients, BatchNorm/LayerNorm, dropout, and how the Transformer self-attention mechanism scales with sequence length.",
+    "Compare fine-tuning strategies (full fine-tuning vs. LoRA/PEFT) and how you optimize inference latency and GPU memory."
+  ],
+  nlp: [
+    "Compare subword tokenization (BPE/WordPiece), dense vector embeddings, and cosine similarity vs. BM25 hybrid retrieval in NLP systems."
+  ],
+  llm: [
+    "Explain how a Retrieval-Augmented Generation (RAG) pipeline works end-to-end (chunking, embedding models, vector DB indexing, reranking) and how you reduce hallucinations.",
+    "How do you evaluate LLM/GenAI outputs in production, manage context window limits, and control latency and token costs?"
+  ],
+  data: [
+    "How do you optimize large Pandas/ETL data pipelines (vectorization, chunking, Parquet partitioning) to avoid out-of-memory errors?"
+  ],
+  mobile: [
+    "Explain mobile app lifecycle management, offline-first local caching/sync, and how you optimize list rendering and battery/network usage."
+  ],
+  reactnative: [
+    "Compare React Native's old Bridge architecture vs. the New Architecture (JSI, Fabric, TurboModules) and how to keep animations at 60fps."
+  ],
+  testing: [
+    "Explain the Testing Pyramid (unit, integration, E2E), how you mock external APIs without brittle tests, and how you eliminate flaky E2E suites."
+  ]
+};
+
 // Extract skills matching dictionary + dynamic high-priority technical terms
 function extractSkills(text) {
   if (!text) return [];
@@ -85,7 +393,7 @@ function extractSkills(text) {
     }
   }
 
-  // 2. Dynamic Acronyms & Tech terms (e.g., ETL, SDK, API, CRM, ERP, CLI, SaaS)
+  // 2. Dynamic Acronyms & Tech terms
   const acronymMatches = text.match(/\b[A-Z]{2,5}\b/g) || [];
   const validAcronyms = new Set(["API", "SDK", "CLI", "ETL", "CRM", "ERP", "SaaS", "PaaS", "IaaS", "RPC", "ORM", "UI", "UX", "SEO", "CDN", "WAF", "IAM", "JWT", "SSO"]);
   for (const acr of acronymMatches) {
@@ -110,13 +418,11 @@ function evaluateATSChecklist(text) {
   const hasCerts = SECTION_PATTERNS.certifications.test(text);
   const hasLinks = SECTION_PATTERNS.linkedin_github.test(text);
 
-  // Check action verbs
   const lower = text.toLowerCase();
   const verbCount = ACTION_VERBS.filter(v => lower.includes(v)).length;
   const hasActionVerbs = verbCount >= 3;
   const actionVerbWarning = verbCount > 0 && verbCount < 3;
 
-  // Check quantifiable metrics (percentages, numbers with + or k or ms or $)
   const metricsMatches = text.match(/(?:\d+%\s*|\$\d+[\d,]*|\b\d+\s*(?:k\+|k|million|x|ms|sec|hours|users)\b|\b\d+\+\b)/gi) || [];
   const hasMetrics = metricsMatches.length >= 2;
 
@@ -136,21 +442,28 @@ function evaluateATSChecklist(text) {
   const passedCount = items.filter(i => i.ok).length;
   const checklistScore = Math.round((passedCount / items.length) * 100);
 
-  return { items, checklistScore, metricsMatches, verbCount };
+  return { items, checklistScore, metricsMatches, verbCount, hasEmail, hasPhone, hasLinks };
 }
 
-// Generate tailored AI bullet rewrites based on actual missing skills & metrics
+// Generate tailored AI bullet rewrites based on actual missing technical skills & metrics
 function generateAISuggestions(missingSkills, resumeText, metricsMatches) {
   const suggestions = [];
+  const missingTech = missingSkills.filter(s => !SOFT_SKILL_SET.has(s.toLowerCase()));
 
   // Suggestion 1: Missing Tech Skills Rewrite
-  if (missingSkills.length > 0) {
-    const topMissing = missingSkills.slice(0, 2);
+  if (missingTech.length > 0) {
+    const topMissing = missingTech.slice(0, 2);
     const skillList = topMissing.join(" and ");
     suggestions.push({
-      issue: `Missing critical JD skill requirements: ${topMissing.join(", ")}.`,
-      why: `The Job Description specifically highlights ${skillList}. Without these explicit keywords, automated ATS scanners may score your resume below the screening threshold.`,
-      optimized: `Architected and deployed scalable microservices using ${skillList}, improving system reliability to 99.9% and decreasing build and deployment cycles by 35%.`
+      issue: `Missing critical JD technical requirements: ${topMissing.join(", ")}.`,
+      why: `The Job Description specifically highlights ${skillList}. Without these explicit keywords in your experience or projects, automated ATS scanners may rank your resume lower.`,
+      optimized: `Designed and delivered production features using ${skillList}, improving system reliability to 99.9% and cutting release turnaround time by 35%.`
+    });
+  } else if (missingSkills.length > 0) {
+    suggestions.push({
+      issue: `Missing soft-skill / competency keywords from JD: ${missingSkills.slice(0, 2).join(", ")}.`,
+      why: `Recruiters scan for ${missingSkills.slice(0, 2).join(" and ")} in leadership and collaboration bullets.`,
+      optimized: `Partnered with cross-functional product and design stakeholders through structured ${missingSkills[0]} workflows, delivering 4 major milestones ahead of schedule.`
     });
   }
 
@@ -165,9 +478,9 @@ function generateAISuggestions(missingSkills, resumeText, metricsMatches) {
 
   // Suggestion 3: Architectural / System Design impact
   suggestions.push({
-    issue: "Need stronger technical leadership and modern delivery practices.",
+    issue: "Need stronger technical ownership and modern delivery practices.",
     why: "Top engineering roles favor candidates who show ownership of architecture, automated testing, and cross-functional delivery.",
-    optimized: "Spearheaded end-to-end refactoring of legacy modules into modular services, cutting technical debt by 30% and onboarding 4 junior engineers."
+    optimized: "Spearheaded end-to-end refactoring of legacy modules into modular, test-covered components, cutting recurring bugs by 30% and accelerating team onboarding."
   });
 
   return suggestions;
@@ -176,18 +489,21 @@ function generateAISuggestions(missingSkills, resumeText, metricsMatches) {
 // Generate intelligent skill replacement recommendations
 function generateSkillReplacements(resumeSkills, missingSkills) {
   const replacementMap = {
-    "React": "React.js / Next.js (SSR & App Router)",
-    "Node.js": "Node.js (Async Event-Driven Architecture)",
-    "Python": "Python (Data Processing & Backend APIs)",
-    "Java": "Core Java (Multithreading & Spring Boot)",
-    "JavaScript": "Modern JavaScript (ES6+, TypeScript)",
+    "React": "React.js / Next.js (Hooks, SSR & Performance Optimization)",
+    "Node.js": "Node.js (Async Event-Driven Architecture & REST/Streams)",
+    "Python": "Python (Backend APIs, Automation & Data Processing)",
+    "Java": "Core Java (Concurrency, JVM Tuning & Spring Boot)",
+    "JavaScript": "Modern JavaScript (ES6+, Async Patterns & TypeScript)",
+    "TypeScript": "TypeScript (Strict Type Safety, Generics & Schema Validation)",
     "HTML": "Semantic HTML5 & Web Accessibility (WCAG)",
-    "CSS": "Modern CSS3 (Flexbox, Grid & Tailwind CSS)",
-    "Git": "Git Version Control & CI/CD Pipelines",
-    "SQL": "Relational Databases & Advanced SQL Optimization",
+    "CSS": "Modern CSS3 (Flexbox, Grid & Responsive Design)",
+    "Git": "Git Version Control & CI/CD Workflows",
+    "SQL": "Relational Databases & SQL Query Optimization",
+    "PostgreSQL": "PostgreSQL (Indexing, Query Plans & Schema Design)",
+    "MySQL": "MySQL (Relational Modeling & Query Performance Tuning)",
     "MongoDB": "MongoDB (NoSQL Document Modeling & Aggregations)",
     "Docker": "Docker Containerization & Multi-stage Builds",
-    "AWS": "AWS Cloud Services (EC2, S3, Lambda, CloudFront)"
+    "AWS": "AWS Cloud Services (EC2, S3, Lambda, IAM)"
   };
 
   const results = [];
@@ -198,11 +514,10 @@ function generateSkillReplacements(resumeSkills, missingSkills) {
     }
   }
 
-  // If few detected, add standard modern replacements
   if (results.length === 0) {
     results.push(
       { current: "Basic Git", suggested: "Git & Automated GitHub Actions" },
-      { current: "REST API", suggested: "Secure RESTful APIs & GraphQL Endpoints" },
+      { current: "REST API", suggested: "Secure RESTful APIs & Validation" },
       { current: "SQL Queries", suggested: "Indexed SQL & Query Performance Tuning" }
     );
   }
@@ -210,16 +525,260 @@ function generateSkillReplacements(resumeSkills, missingSkills) {
   return results;
 }
 
-// Calculate realistic Impact Scores
-function calculateImpactScores(matchScore, atsScore, checklist) {
+// Calculate dynamic, evidence-based Resume Impact Scores from actual resume & JD data
+function calculateImpactScores(matchScore, atsScore, checklist, resumeText = "", jdText = "", resumeSkills = [], matchedSkills = [], effectiveJdSkills = []) {
+  const lower = (resumeText || "").toLowerCase();
+  const words = (resumeText || "").trim().split(/\s+/).filter(Boolean);
+  const wordCount = words.length;
+
+  const techResumeSkills = resumeSkills.filter(s => !SOFT_SKILL_SET.has(s.toLowerCase()));
+  const techJdSkills = effectiveJdSkills.filter(s => !SOFT_SKILL_SET.has(s.toLowerCase()));
+  const techMatched = matchedSkills.filter(s => !SOFT_SKILL_SET.has(s.toLowerCase()));
+
+  // 1. Technical Skills: real JD match ratio blended with resume technical depth (no artificial 45% floor)
+  let technicalPct;
+  if (techJdSkills.length > 0) {
+    const jdMatchRatio = Math.round((techMatched.length / techJdSkills.length) * 100);
+    const breadthBonus = Math.min(12, Math.round(techResumeSkills.length * 1.2));
+    technicalPct = Math.min(100, Math.max(8, Math.round(jdMatchRatio * 0.88 + breadthBonus)));
+  } else {
+    technicalPct = Math.min(100, Math.max(10, Math.round(matchScore * 0.85 + Math.min(15, techResumeSkills.length * 2))));
+  }
+
+  // 2. Projects & Portfolio: section presence, GitHub/portfolio links, build verbs, project tech evidence
+  const hasProjects = Boolean(checklist.items.find(i => i.text === "Projects")?.ok);
+  const hasLinks = Boolean(checklist.hasLinks || /github\.com|gitlab\.com|vercel\.app|netlify\.app|herokuapp\.com|portfolio/i.test(resumeText));
+  const buildVerbs = ["built", "developed", "created", "designed", "deployed", "architected", "implemented", "launched", "engineered"];
+  const buildVerbHits = buildVerbs.filter(v => lower.includes(v)).length;
+  const projectEvidenceHits = (resumeText.match(/\b(project|repository|repo|live demo|deployed|tech stack|frontend|backend|full[- ]stack)\b/gi) || []).length;
+
+  let projectsPct = 10;
+  if (hasProjects) projectsPct += 28;
+  if (hasLinks) projectsPct += 20;
+  projectsPct += Math.min(24, buildVerbHits * 5);
+  projectsPct += Math.min(18, projectEvidenceHits * 4);
+  projectsPct = Math.min(100, Math.max(10, projectsPct));
+
+  // 3. Experience & Depth: experience section, duration/role signals, word/bullet depth, action verbs
+  const hasExperience = Boolean(checklist.items.find(i => i.text === "Work Experience")?.ok);
+  const durationHits = (resumeText.match(/\b(\d+\+?\s*(?:years?|yrs?|months?)|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|20\d{2}\s*[-–—]\s*(?:20\d{2}|present|current))\b/gi) || []).length;
+  const roleSignals = (resumeText.match(/\b(intern|internship|developer|engineer|analyst|architect|consultant|freelance|associate|lead|manager)\b/gi) || []).length;
+  const depthScore = wordCount >= 450 ? 22 : wordCount >= 280 ? 17 : wordCount >= 150 ? 12 : wordCount >= 60 ? 6 : 2;
+
+  let experiencePct = 8;
+  if (hasExperience) experiencePct += 26;
+  experiencePct += Math.min(24, durationHits * 6);
+  experiencePct += Math.min(16, roleSignals * 4);
+  experiencePct += depthScore;
+  experiencePct += Math.min(10, Math.round(checklist.verbCount * 1.5));
+  experiencePct = Math.min(100, Math.max(8, experiencePct));
+
+  // 4. Leadership & Initiative: leadership/ownership verbs, teamwork/initiative markers, summary/certs
+  const leadershipVerbs = ["led", "mentored", "spearheaded", "architected", "managed", "orchestrated", "collaborated", "owned", "founded", "coordinated", "directed", "trained", "reviewed"];
+  const leadershipHits = leadershipVerbs.filter(v => lower.includes(v)).length;
+  const initiativeSignals = (resumeText.match(/\b(leadership|mentor|mentoring|cross-functional|stakeholder|agile|scrum|open[- ]source|hackathon|volunteer|captain|president|coordinator|initiative|ownership)\b/gi) || []).length;
+  const hasSummary = Boolean(checklist.items.find(i => i.text === "Professional Summary")?.ok);
+  const hasCerts = Boolean(checklist.items.find(i => i.text === "Certifications")?.ok);
+
+  let leadershipPct = 10;
+  leadershipPct += Math.min(42, leadershipHits * 9);
+  leadershipPct += Math.min(28, initiativeSignals * 7);
+  if (hasSummary) leadershipPct += 10;
+  if (hasCerts) leadershipPct += 10;
+  leadershipPct = Math.min(100, Math.max(10, leadershipPct));
+
+  // 5. Quantifiable Results: smooth scale from actual metric matches & impact verbs
+  const metricCount = checklist.metricsMatches.length;
+  const impactVerbs = ["reduced", "increased", "improved", "accelerated", "saved", "boosted", "decreased", "grew", "cut", "achieved"];
+  const impactVerbHits = impactVerbs.filter(v => lower.includes(v)).length;
+
+  let metricsPct;
+  if (metricCount === 0) {
+    metricsPct = Math.min(26, 10 + impactVerbHits * 4);
+  } else if (metricCount === 1) {
+    metricsPct = 36 + Math.min(8, impactVerbHits * 2);
+  } else if (metricCount === 2) {
+    metricsPct = 56 + Math.min(8, impactVerbHits * 2);
+  } else if (metricCount === 3) {
+    metricsPct = 72 + Math.min(8, impactVerbHits * 2);
+  } else if (metricCount === 4) {
+    metricsPct = 84 + Math.min(6, impactVerbHits * 2);
+  } else {
+    metricsPct = Math.min(98, 88 + Math.min(10, (metricCount - 4) * 3));
+  }
+
+  // 6. ATS Formatting: structural ATS checklist + contact/length cleanliness
+  let lengthBonus = 0;
+  if (wordCount >= 200 && wordCount <= 1200) lengthBonus = 15;
+  else if (wordCount >= 100) lengthBonus = 8;
+  const contactBonus = (checklist.hasEmail ? 5 : 0) + (checklist.hasPhone ? 5 : 0);
+  const formattingPct = Math.min(100, Math.max(15, Math.round(checklist.checklistScore * 0.75 + lengthBonus + contactBonus)));
+
   return [
-    { label: "Technical Skills", pct: Math.min(100, Math.max(45, matchScore)), color: "#2563EB" },
-    { label: "Projects & Portfolio", pct: checklist.items.find(i => i.text === "Projects")?.ok ? 85 : 50, color: "#7C3AED" },
-    { label: "Experience & Depth", pct: checklist.items.find(i => i.text === "Work Experience")?.ok ? 80 : 45, color: "#059669" },
-    { label: "Leadership & Initiative", pct: checklist.verbCount >= 3 ? 75 : 55, color: "#F59E0B" },
-    { label: "Quantifiable Results", pct: checklist.metricsMatches.length >= 2 ? 80 : 40, color: "#EF4444" },
-    { label: "ATS Formatting", pct: atsScore, color: "#0891B2" }
+    { label: "Technical Skills", pct: technicalPct, color: "#2563EB" },
+    { label: "Projects & Portfolio", pct: projectsPct, color: "#7C3AED" },
+    { label: "Experience & Depth", pct: experiencePct, color: "#059669" },
+    { label: "Leadership & Initiative", pct: leadershipPct, color: "#F59E0B" },
+    { label: "Quantifiable Results", pct: metricsPct, color: "#EF4444" },
+    { label: "ATS Formatting", pct: formattingPct, color: "#0891B2" }
   ];
+}
+
+// Generate dynamic, JD-technology-specific interview questions
+function generateInterviewQuestions(jdSkills = [], matchedSkills = [], missingSkills = [], jdText = "", resumeText = "") {
+  const techJdSkills = jdSkills.filter(s => !SOFT_SKILL_SET.has(s.toLowerCase()));
+  const techResumeSkills = extractSkills(resumeText).filter(s => !SOFT_SKILL_SET.has(s.toLowerCase()));
+
+  // Map each detected JD tech skill to canonical question-bank topics (preserving order and diversity)
+  const topicOrder = [];
+  const topicLabels = new Map();
+
+  for (const skill of techJdSkills) {
+    const key = SKILL_ALIASES[skill.toLowerCase()];
+    if (key && TECH_QUESTION_BANK[key]) {
+      if (!topicOrder.includes(key)) {
+        topicOrder.push(key);
+        topicLabels.set(key, skill);
+      }
+    }
+  }
+
+  // Fallback to resume tech skills only if JD didn't yield enough recognized topics
+  if (topicOrder.length === 0) {
+    for (const skill of techResumeSkills) {
+      const key = SKILL_ALIASES[skill.toLowerCase()];
+      if (key && TECH_QUESTION_BANK[key] && !topicOrder.includes(key)) {
+        topicOrder.push(key);
+        topicLabels.set(key, skill);
+      }
+    }
+  }
+
+  // Round-robin across matched JD technologies so every major tech in the JD gets represented
+  const technical = [];
+  const usedQuestions = new Set();
+  const maxTechnical = 8;
+
+  for (let round = 0; round < 4 && technical.length < maxTechnical; round++) {
+    for (const topic of topicOrder) {
+      if (technical.length >= maxTechnical) break;
+      const bank = TECH_QUESTION_BANK[topic];
+      if (bank && bank[round] && !usedQuestions.has(bank[round])) {
+        technical.push(bank[round]);
+        usedQuestions.add(bank[round]);
+      }
+    }
+  }
+
+  // Add targeted questions for any specific JD skills not covered by the mapped bank keys
+  for (const skill of techJdSkills) {
+    if (technical.length >= maxTechnical) break;
+    const key = SKILL_ALIASES[skill.toLowerCase()];
+    if (!key || !TECH_QUESTION_BANK[key]) {
+      const customQ = `How have you used ${skill} in production, and what are the most common bottlenecks or pitfalls to avoid when scaling ${skill}?`;
+      if (!usedQuestions.has(customQ)) {
+        technical.push(customQ);
+        usedQuestions.add(customQ);
+      }
+    }
+  }
+
+  // Generic technical fallback only if neither JD nor resume contained recognized technical skills
+  if (technical.length < 5) {
+    const genericTech = [
+      "How do you structure clean, maintainable modules and handle edge-case error propagation in a growing codebase?",
+      "What are the key factors you inspect first when diagnosing slow API responses or database bottlenecks?",
+      "Explain how automated unit and integration tests fit into your development workflow before merging code.",
+      "How do you design API authentication, input validation, and secret management safely in production?",
+      "Describe a challenging debugging session where logs alone weren't enough--how did you isolate the root cause?"
+    ];
+    for (const q of genericTech) {
+      if (technical.length >= 5) break;
+      if (!usedQuestions.has(q)) {
+        technical.push(q);
+        usedQuestions.add(q);
+      }
+    }
+  }
+
+  // Domain detection for Behavioral & System Design tailoring
+  const topicSet = new Set(topicOrder);
+  const hasFrontend = ["react", "nextjs", "vue", "angular", "javascript", "typescript", "html_css", "tailwind", "redux"].some(t => topicSet.has(t));
+  const hasBackend = ["nodejs", "express", "python", "django", "flask", "fastapi", "java", "spring", "go", "rust", "csharp", "php", "rest", "graphql", "microservices"].some(t => topicSet.has(t));
+  const hasDataDb = ["sql", "postgresql", "mysql", "mongodb", "redis", "elasticsearch", "kafka"].some(t => topicSet.has(t));
+  const hasCloud = ["aws", "azure", "gcp", "docker", "kubernetes", "cicd", "terraform", "linux"].some(t => topicSet.has(t));
+  const hasAI = ["ml", "dl", "nlp", "llm", "data"].some(t => topicSet.has(t));
+  const hasMobile = ["mobile", "reactnative"].some(t => topicSet.has(t));
+
+  const primarySkill = techJdSkills[0] || matchedSkills[0] || "your core stack";
+  const secondarySkill = techJdSkills[1] || techJdSkills[0] || "backend services";
+  const missingTech = missingSkills.filter(s => !SOFT_SKILL_SET.has(s.toLowerCase()));
+  const rampUpSkill = missingTech[0] || secondarySkill;
+
+  const behavioral = [
+    `Tell me about a challenging technical problem you solved while building with ${primarySkill}. What tradeoffs did you consider?`,
+    `The job description emphasizes ${rampUpSkill}. Describe a time you had to quickly learn an unfamiliar technology under a tight deadline.`,
+    `Describe a time you discovered a performance bottleneck or production bug in ${secondarySkill}--how did you communicate and resolve it?`,
+    "Tell me about a disagreement with a teammate or product manager over technical architecture or code quality, and how you aligned on a solution.",
+    "Share an example of when you took ownership beyond your assigned tickets to improve reliability, developer velocity, or user experience.",
+    "How do you balance shipping features quickly against writing tests, documentation, and paying down technical debt?"
+  ];
+
+  const systemDesign = [];
+  if (hasFrontend) {
+    const feTech = topicLabels.get("nextjs") || topicLabels.get("react") || topicLabels.get("angular") || topicLabels.get("vue") || "React";
+    systemDesign.push(
+      `Design a high-performance, real-time analytics dashboard using ${feTech} supporting 10k+ live rows, client caching, and optimistic UI updates.`,
+      `Architect a multi-tenant web frontend in ${feTech} with role-based access control, code splitting, and sub-second First Contentful Paint.`
+    );
+  }
+  if (hasAI) {
+    const aiTech = topicLabels.get("llm") || topicLabels.get("ml") || topicLabels.get("python") || "Python";
+    systemDesign.push(
+      `Design a scalable RAG-based document Q&A system using ${aiTech}, covering chunking, vector indexing, rate limiting, and hallucination guardrails.`,
+      "Design an ML inference & evaluation pipeline that handles traffic spikes with batching, model versioning, and latency monitoring."
+    );
+  }
+  if (hasBackend || hasDataDb) {
+    const beTech = topicLabels.get("spring") || topicLabels.get("nodejs") || topicLabels.get("fastapi") || topicLabels.get("django") || topicLabels.get("go") || primarySkill;
+    const dbTech = topicLabels.get("postgresql") || topicLabels.get("mysql") || topicLabels.get("mongodb") || topicLabels.get("sql") || "a relational database";
+    systemDesign.push(
+      `Design a scalable ${beTech} API and ${dbTech} schema for an e-commerce checkout service with idempotency, rate limiting, and Redis caching.`,
+      `Design a real-time notification and job-queue system handling 100k events/min with retries, dead-letter queues, and zero duplicate deliveries.`
+    );
+  }
+  if (hasCloud) {
+    const cloudTech = topicLabels.get("kubernetes") || topicLabels.get("aws") || topicLabels.get("docker") || "cloud infrastructure";
+    systemDesign.push(
+      `Architect a multi-region, zero-downtime deployment pipeline on ${cloudTech} with autoscaling, observability, and automated rollback.`
+    );
+  }
+  if (hasMobile) {
+    const mobTech = topicLabels.get("reactnative") || topicLabels.get("mobile") || "mobile";
+    systemDesign.push(
+      `Design an offline-first ${mobTech} application with background sync, conflict resolution, and smooth 60fps feed scrolling.`
+    );
+  }
+
+  // Ensure at least 5 System Design questions
+  const defaultSystemDesign = [
+    "Design a URL shortener like bit.ly with custom aliases, analytics tracking, and high read availability.",
+    "Design a distributed rate limiter and API gateway protecting downstream services from traffic spikes.",
+    "Design a scalable file upload and background processing pipeline (e.g., PDF parsing/media conversion) with status webhooks.",
+    "How would you design a multi-tenant SaaS application with strict tenant data isolation and per-tenant usage quotas?",
+    "Design a distributed caching layer and cache-invalidation strategy for a read-heavy web platform."
+  ];
+  for (const q of defaultSystemDesign) {
+    if (systemDesign.length >= 6) break;
+    if (!systemDesign.includes(q)) systemDesign.push(q);
+  }
+
+  return {
+    Technical: technical,
+    Behavioral: behavioral,
+    "System Design": systemDesign,
+    detectedTechnologies: techJdSkills.slice(0, 8)
+  };
 }
 
 // Generate step-by-step improvement roadmap
@@ -268,17 +827,16 @@ function analyzeResumeMatch(resumeText, jdText) {
   const jdSkills = extractSkills(jdText);
   let resumeSkills = extractSkills(resumeText);
 
-  // If JD has no recognized skills (generic job description), extract meaningful words
   let effectiveJdSkills = [...jdSkills];
   if (effectiveJdSkills.length === 0) {
     const jdWords = jdText.match(/\b[A-Z][a-z]{3,}\b/g) || [];
     effectiveJdSkills = Array.from(new Set(jdWords)).slice(0, 10);
   }
 
-  const matched = effectiveJdSkills.filter(s => 
+  const matched = effectiveJdSkills.filter(s =>
     resumeSkills.some(rs => rs.toLowerCase() === s.toLowerCase())
   );
-  const missing = effectiveJdSkills.filter(s => 
+  const missing = effectiveJdSkills.filter(s =>
     !resumeSkills.some(rs => rs.toLowerCase() === s.toLowerCase())
   );
 
@@ -326,8 +884,9 @@ function analyzeResumeMatch(resumeText, jdText) {
 
   const aiSuggestions = generateAISuggestions(missing, resumeText, checklist.metricsMatches);
   const skillReplacements = generateSkillReplacements(resumeSkills, missing);
-  const impactScores = calculateImpactScores(matchScore, atsScore, checklist);
+  const impactScores = calculateImpactScores(matchScore, atsScore, checklist, resumeText, jdText, resumeSkills, matched, effectiveJdSkills);
   const roadmap = generateRoadmap(missing, atsScore, matchScore);
+  const interviewQuestions = generateInterviewQuestions(effectiveJdSkills, matched, missing, jdText, resumeText);
 
   return {
     matchScore,
@@ -344,8 +903,9 @@ function analyzeResumeMatch(resumeText, jdText) {
     skillReplacements,
     impactScores,
     roadmap,
-    engine: "SmartHire Built-in Engine v3 (Instant & Free)"
+    interviewQuestions,
+    engine: "SmartHire Built-in Engine v4 (Instant & Free)"
   };
 }
 
-module.exports = { analyzeResumeMatch, extractSkills };
+module.exports = { analyzeResumeMatch, extractSkills, generateInterviewQuestions };

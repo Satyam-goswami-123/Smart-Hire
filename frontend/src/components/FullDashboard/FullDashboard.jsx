@@ -5,11 +5,19 @@ import NewAnalysis from './NewAnalysis';
 import ResumeAnalysis from './ResumeAnalysis';
 import History from './History';
 import Settings from './Settings';
+import { loadUserProfile, saveUserProfile } from '../../utils/profileStore';
 import './FullDashboard.css';
 
 export default function FullDashboard({ onNavigateHome }) {
   const [currentView, setCurrentView] = useState('newAnalysis');
   const [analysisData, setAnalysisData] = useState(null);
+  const [userProfile, setUserProfile] = useState(() => loadUserProfile());
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleUpdateProfile = (nextProfile) => {
+    const saved = saveUserProfile(nextProfile);
+    setUserProfile(saved);
+  };
 
   // Load most recent analysis from localStorage on initial render if available
   useEffect(() => {
@@ -77,7 +85,12 @@ export default function FullDashboard({ onNavigateHome }) {
           />
         );
       case 'settings': 
-        return <Settings />;
+        return (
+          <Settings
+            userProfile={userProfile}
+            onUpdateProfile={handleUpdateProfile}
+          />
+        );
       default:
         return <NewAnalysis onAnalyze={handleAnalyze} />;
     }
@@ -85,14 +98,38 @@ export default function FullDashboard({ onNavigateHome }) {
 
   return (
     <div className="fulldashboard">
+      {mobileMenuOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
       <Sidebar 
         currentView={currentView}
-        onNavigateHome={onNavigateHome} 
-        onNavigate={(view) => setCurrentView(view)}
-        onNewAnalysis={() => setCurrentView('newAnalysis')} 
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        onNavigateHome={() => {
+          setMobileMenuOpen(false);
+          onNavigateHome();
+        }}
+        onNavigate={(view) => {
+          setCurrentView(view);
+          setMobileMenuOpen(false);
+        }}
+        onNewAnalysis={() => {
+          setCurrentView('newAnalysis');
+          setMobileMenuOpen(false);
+        }}
       />
       <div className="fulldashboard__main">
-        <Topbar />
+        <Topbar
+          userProfile={userProfile}
+          onUpdateProfile={handleUpdateProfile}
+          onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
+          onNavigate={(view) => setCurrentView(view)}
+          onNavigateHome={onNavigateHome}
+          onSelectAnalysis={handleSelectFromHistory}
+        />
         <div className="fulldashboard__content">
           {renderContent()}
         </div>

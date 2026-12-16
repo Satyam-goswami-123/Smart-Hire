@@ -1,5 +1,5 @@
-import React, { useRef, useEffect } from 'react'
-import { FileText, Play } from 'lucide-react'
+import React, { useRef, useEffect, useState } from 'react'
+import { FileText, Play, X } from 'lucide-react'
 import Dashboard from '../Dashboard/Dashboard'
 import './Hero.css'
 
@@ -18,6 +18,16 @@ function createRipple(e) {
 
 export default function Hero({ onGetStarted }) {
   const sectionRef = useRef(null)
+  const [showDemoModal, setShowDemoModal] = useState(false)
+
+  useEffect(() => {
+    if (!showDemoModal) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowDemoModal(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [showDemoModal])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -141,7 +151,7 @@ export default function Hero({ onGetStarted }) {
             id="btn-view-demo"
             onClick={(e) => {
               createRipple(e)
-              window.open('https://smart-hire-nine-zeta.vercel.app/', '_blank', 'noopener,noreferrer')
+              setShowDemoModal(true)
             }}
           >
             View Demo
@@ -154,6 +164,37 @@ export default function Hero({ onGetStarted }) {
           <Dashboard />
         </div>
       </div>
+
+      {showDemoModal && (
+        <div
+          className="demo-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="SmartHire AI Demo Video"
+          onClick={() => setShowDemoModal(false)}
+        >
+          <div className="demo-modal__content" onClick={(e) => e.stopPropagation()}>
+            <div className="demo-modal__header">
+              <span>SmartHire AI — Product Demo</span>
+              <button
+                type="button"
+                className="demo-modal__close"
+                aria-label="Close demo video"
+                onClick={() => setShowDemoModal(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <video
+              className="demo-modal__video"
+              src="/demo-video.mp4"
+              controls
+              autoPlay
+              playsInline
+            />
+          </div>
+        </div>
+      )}
     </section>
   )
 }

@@ -210,3 +210,46 @@
 .history__action-btn:hover {
   background: #F3F4F6;
 }
+
+@media (max-width: 768px) {
+  .history__header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .history__title {
+    font-size: 22px;
+  }
+
+  .history__controls {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .history__search {
+    width: auto;
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .history__tabs {
+    gap: 18px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .history__table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .history__table {
+    min-width: 620px;
+  }
+
+  .history__table th,
+  .history__table td {
+    padding: 14px 16px;
+  }
+}

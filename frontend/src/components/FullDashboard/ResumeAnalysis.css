@@ -794,3 +794,123 @@
 }
 
 .ra-premium-btn:hover { background: #F59E0B; }
+
+/* ── RESPONSIVE BREAKPOINTS ── */
+@media (max-width: 1100px) {
+  .ra-scores-row {
+    flex-wrap: wrap;
+  }
+
+  .ra-score-card,
+  .ra-sparkline-card {
+    min-width: 165px;
+  }
+
+  .ra-row2 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ra-col-span-2 {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 768px) {
+  .ra-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ra-header-title {
+    font-size: 20px;
+    word-break: break-word;
+    flex-wrap: wrap;
+  }
+
+  .ra-header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .ra-scores-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .ra-score-card,
+  .ra-sparkline-card {
+    min-width: 0;
+    padding: 14px 10px;
+  }
+
+  .ra-sparkline-card {
+    grid-column: span 2;
+  }
+
+  .ra-checklist {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+  }
+
+  .ra-row2,
+  .ra-row-half,
+  .ra-suggestion-item,
+  .ra-recruiter-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .ra-col-span-2 {
+    grid-column: span 1;
+  }
+
+  .ra-skill-body {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ra-donut-wrap {
+    margin: 4px auto;
+  }
+
+  .ra-skill-tags {
+    width: 100%;
+  }
+
+  .ra-impact-row {
+    grid-template-columns: 110px 1fr 38px;
+    gap: 8px;
+  }
+
+  .ra-replace-current,
+  .ra-replace-suggested {
+    font-size: 12px;
+    word-break: break-word;
+  }
+}
+
+@media (max-width: 440px) {
+  .ra-score-ring {
+    transform: scale(0.86);
+    margin: -4px 0;
+  }
+
+  .ra-score-label {
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .ra-score-sub {
+    font-size: 11px;
+  }
+
+  .ra-impact-row {
+    grid-template-columns: 100px 1fr 36px;
+    gap: 6px;
+  }
+
+  .ra-impact-label {
+    font-size: 12px;
+  }
+}
