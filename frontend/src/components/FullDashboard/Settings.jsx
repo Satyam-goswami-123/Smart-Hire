@@ -1,14 +1,28 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { User, Bell, CreditCard, Shield, Upload, Check } from 'lucide-react'
+import { User, Bell, CreditCard, Shield, Upload, Check, Lock, LogOut } from 'lucide-react'
 import {
   PRESET_AVATARS,
   loadUserProfile,
   saveUserProfile,
   readAndResizeAvatarFile,
 } from '../../utils/profileStore'
+import {
+  PRICING_PLANS,
+  getPlanState,
+  getPlanConfig,
+  activatePlanWithSync,
+  fetchPlanFromServer,
+} from '../../utils/authAndPlanStore'
 import './Settings.css'
 
-export default function Settings({ userProfile, onUpdateProfile }) {
+export default function Settings({
+  userProfile,
+  authUser,
+  onUpdateProfile,
+  onPlanChange,
+  onRequestLogin,
+  onLogout,
+}) {
   const [activeTab, setActiveTab] = useState('profile')
   const [profileForm, setProfileForm] = useState(() => userProfile || loadUserProfile())
   const [saveMessage, setSaveMessage] = useState('')
@@ -18,6 +32,7 @@ export default function Settings({ userProfile, onUpdateProfile }) {
   const [securityMsg, setSecurityMsg] = useState('')
   const [billingMsg, setBillingMsg] = useState('')
   const [passwords, setPasswords] = useState({ current: '', next: '' })
+  const [planState, setPlanState] = useState(() => getPlanState(authUser?.email))
 
   const fileInputRef = useRef(null)
 
@@ -27,8 +42,17 @@ export default function Settings({ userProfile, onUpdateProfile }) {
     }
   }, [userProfile])
 
+  useEffect(() => {
+    setPlanState(getPlanState(authUser?.email))
+    if (authUser?.email) {
+      fetchPlanFromServer(authUser.email).then((s) => setPlanState(s))
+    }
+  }, [authUser?.email])
+
   const commitProfile = (nextData, msg = 'Profile saved!') => {
-    const saved = saveUserProfile(nextData)
+    // Email from login is immutable once authenticated
+    const safeData = authUser?.email ? { ...nextData, email: authUser.email } : nextData
+    const saved = saveUserProfile(safeData)
     setProfileForm(saved)
     if (onUpdateProfile) onUpdateProfile(saved)
     if (msg) {
@@ -63,6 +87,19 @@ export default function Settings({ userProfile, onUpdateProfile }) {
     }
   }
 
+  const handleSelectBillingPlan = async (plan) => {
+    if (!authUser) {
+      if (onRequestLogin) onRequestLogin('Sign in to activate or manage your SmartHire plan.')
+      return
+    }
+    // Payment gateway hook (Razorpay/Stripe can be plugged here before activatePlanWithSync)
+    const updated = await activatePlanWithSync(plan.id, authUser.email)
+    setPlanState(updated)
+    if (onPlanChange) onPlanChange(updated)
+    setBillingMsg(`Plan updated to ${plan.name} (${plan.price}).`)
+    setTimeout(() => setBillingMsg(''), 3500)
+  }
+
   const handlePasswordSubmit = (e) => {
     e.preventDefault()
     if (!passwords.current || !passwords.next) {
@@ -74,11 +111,14 @@ export default function Settings({ userProfile, onUpdateProfile }) {
     setTimeout(() => setSecurityMsg(''), 3000)
   }
 
+  const activeConfig = getPlanConfig(planState.planId)
+  const displayEmail = authUser?.email || profileForm.email
+
   return (
     <div className="settings">
       <div className="settings__header">
         <h1 className="settings__title">Settings</h1>
-        <p className="settings__subtitle">Manage your account settings, avatar, and preferences.</p>
+        <p className="settings__subtitle">Manage your account settings, avatar, and subscription plan.</p>
       </div>
 
       <div className="settings__layout">
@@ -103,7 +143,7 @@ export default function Settings({ userProfile, onUpdateProfile }) {
             onClick={() => setActiveTab('billing')}
           >
             <CreditCard size={16} />
-            Billing
+            Billing & Plans
           </button>
           <button
             className={`settings__tab ${activeTab === 'security' ? 'settings__tab--active' : ''}`}
@@ -118,8 +158,26 @@ export default function Settings({ userProfile, onUpdateProfile }) {
         <div className="settings__content">
           {activeTab === 'profile' && (
             <div className="settings__panel">
-              <h3>Profile Information</h3>
-              <p>Choose an avatar or upload your own photo from your device, and update your details.</p>
+              <div className="settings__panel-top">
+                <div>
+                  <h3>Profile Information</h3>
+                  <p>Choose an avatar or upload your own photo from your device, and update your details.</p>
+                </div>
+                {authUser ? (
+                  <button type="button" className="settings__btn-outline" onClick={onLogout}>
+                    <LogOut size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />
+                    Sign Out
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="settings__btn-primary"
+                    onClick={() => onRequestLogin && onRequestLogin('Sign in to sync your account profile.')}
+                  >
+                    Sign In
+                  </button>
+                )}
+              </div>
 
               <div className="settings__avatar-box">
                 <img
@@ -184,13 +242,24 @@ export default function Settings({ userProfile, onUpdateProfile }) {
                 </div>
 
                 <div className="settings__form-group">
-                  <label htmlFor="settings-email">Email Address</label>
-                  <input
-                    id="settings-email"
-                    type="email"
-                    value={profileForm.email}
-                    onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
-                  />
+                  <label htmlFor="settings-email">
+                    Email Address {authUser ? `(Linked via ${authUser.provider})` : ''}
+                  </label>
+                  <div className="settings__locked-input-wrap">
+                    <input
+                      id="settings-email"
+                      type="email"
+                      value={displayEmail}
+                      readOnly
+                      disabled={Boolean(authUser)}
+                      className="settings__input--locked"
+                      title="Email comes from your login account and cannot be changed"
+                    />
+                    <Lock size={15} className="settings__lock-icon" />
+                  </div>
+                  <span className="settings__field-hint">
+                    Email is verified from your login and cannot be changed.
+                  </span>
                 </div>
 
                 <div className="settings__form-group">
@@ -258,26 +327,53 @@ export default function Settings({ userProfile, onUpdateProfile }) {
 
           {activeTab === 'billing' && (
             <div className="settings__panel">
-              <h3>Billing & Plan</h3>
-              <p>Manage your subscription and payment methods.</p>
+              <h3>Billing & Plans</h3>
+              <p>Your current usage, history retention, and upgrade options (billing integration ready).</p>
 
               <div className="settings__plan-card">
                 <div className="settings__plan-info">
-                  <h4>SmartHire Free & Built-in Engine</h4>
-                  <span>Unlimited instant ATS & resume analyses</span>
+                  <h4>
+                    Current Plan: {activeConfig.name} ({activeConfig.price})
+                  </h4>
+                  <span>
+                    {planState.planId === 'unlimited_50'
+                      ? `Unlimited analyses for 2 months • History retained for ${activeConfig.retentionDays} days`
+                      : `Used ${planState.usedCount || 0} of ${planState.maxAnalyses ?? activeConfig.maxAnalyses} analyses • History retained for ${activeConfig.retentionDays} days`}
+                  </span>
                 </div>
-                <button
-                  type="button"
-                  className="settings__btn-outline"
-                  onClick={() => {
-                    setBillingMsg('You are on the built-in SmartHire plan with unlimited analyses.')
-                    setTimeout(() => setBillingMsg(''), 3000)
-                  }}
-                >
-                  Manage Subscription
-                </button>
               </div>
+
               {billingMsg && <div className="settings__save-badge" style={{ marginTop: 12 }}>{billingMsg}</div>}
+
+              <div className="settings__plans-grid">
+                {PRICING_PLANS.map((plan) => {
+                  const isCurrent = planState.planId === plan.id
+                  return (
+                    <div
+                      key={plan.id}
+                      className={`settings__mini-plan ${isCurrent ? 'settings__mini-plan--active' : ''}`}
+                    >
+                      <div className="settings__mini-plan-head">
+                        <strong>{plan.name}</strong>
+                        <span>{plan.price} <small>{plan.period}</small></span>
+                      </div>
+                      <ul className="settings__mini-plan-list">
+                        {plan.features.map((f) => (
+                          <li key={f}><Check size={13} color="#10B981" /> {f}</li>
+                        ))}
+                      </ul>
+                      <button
+                        type="button"
+                        className={isCurrent ? 'settings__btn-outline' : 'settings__btn-primary'}
+                        onClick={() => handleSelectBillingPlan(plan)}
+                        disabled={isCurrent}
+                      >
+                        {isCurrent ? 'Active Plan' : plan.cta}
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
           )}
 

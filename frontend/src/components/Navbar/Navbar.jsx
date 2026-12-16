@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { LayoutGrid } from 'lucide-react'
+import { LayoutGrid, Sparkles } from 'lucide-react'
 import './Navbar.css'
 
 const NAV_LINKS = ['Features', 'How it Works', 'Pricing']
@@ -60,12 +60,14 @@ export default function Navbar({ onGetStarted, onWebLLMTest, onSelectSection, on
 
         {/* Right actions */}
         <div className="navbar__actions">
-          <button 
-            className="navbar__login" 
-            style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#2563EB', fontWeight: 600 }}
+          <button
+            type="button"
+            className="navbar__ai-btn"
             onClick={onWebLLMTest}
+            title="SmartHire AI Career & Resume Assistant"
+            aria-label="SmartHire AI Career & Resume Assistant"
           >
-            AI Assistant
+            <Sparkles size={19} color="#2563EB" />
           </button>
           <button 
             className="navbar__cta" 

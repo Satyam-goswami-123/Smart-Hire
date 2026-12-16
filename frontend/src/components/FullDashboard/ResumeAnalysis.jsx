@@ -128,7 +128,7 @@ function CopyBtn({ text }) {
 const INTERVIEW_TABS = ['Technical', 'Behavioral', 'System Design'];
 
 /* MAIN COMPONENT */
-export default function ResumeAnalysis({ analysisData }) {
+export default function ResumeAnalysis({ analysisData, onUpgrade }) {
   const [showAllSuggestions, setShowAllSuggestions] = useState(false);
   const [showAllQuestions, setShowAllQuestions] = useState(false);
   const [activeTab, setActiveTab] = useState('Technical');
@@ -555,7 +555,7 @@ export default function ResumeAnalysis({ analysisData }) {
               <li key={f}><Star size={13} className="ra-premium-star" /> {f}</li>
             ))}
           </ul>
-          <button className="ra-premium-btn">Upgrade to Premium</button>
+          <button type="button" className="ra-premium-btn" onClick={onUpgrade}>Upgrade to Premium</button>
         </div>
 
       </div>

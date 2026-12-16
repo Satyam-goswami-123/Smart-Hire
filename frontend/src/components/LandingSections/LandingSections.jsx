@@ -14,6 +14,7 @@ import {
   ArrowLeft,
 } from 'lucide-react'
 import './LandingSections.css'
+import { PRICING_PLANS } from '../../utils/authAndPlanStore'
 
 const FEATURES = [
   {
@@ -81,40 +82,7 @@ const STEPS = [
   },
 ]
 
-const PLANS = [
-  {
-    name: 'Free',
-    price: '$0',
-    period: 'forever',
-    desc: 'Everything you need to analyze and optimize your resume.',
-    features: [
-      'Instant Resume vs. JD Match Score',
-      'ATS Formatting & Checklist Audit',
-      'AI Bullet Rewrites & Career Assistant',
-      'JD-Tailored Interview Questions',
-      'Saved Analysis History',
-    ],
-    cta: 'Start Free Analysis',
-    highlighted: false,
-  },
-  {
-    name: 'Pro',
-    price: '$19.99',
-    period: '/month',
-    desc: 'Built for active job seekers targeting multiple roles.',
-    features: [
-      'Everything in Free',
-      'Unlimited Resume Version Comparisons',
-      'Cloud History Sync (MongoDB)',
-      'Priority AI Optimization Workflows',
-      'Downloadable Printable Reports',
-    ],
-    cta: 'Get Started with Pro',
-    highlighted: true,
-  },
-]
-
-export default function LandingSections({ activeSection, onGetStarted, onNavigateHome }) {
+export default function LandingSections({ activeSection, onGetStarted, onNavigateHome, onSelectPlan }) {
   return (
     <div className="landing-sections">
       <div className="ls-subpage-top">
@@ -191,12 +159,12 @@ export default function LandingSections({ activeSection, onGetStarted, onNavigat
               </p>
             </div>
             <div className="ls-pricing-grid">
-              {PLANS.map((plan) => (
+              {PRICING_PLANS.map((plan) => (
                 <div
-                  key={plan.name}
+                  key={plan.id}
                   className={`ls-price-card ${plan.highlighted ? 'ls-price-card--pro' : ''}`}
                 >
-                  {plan.highlighted && <span className="ls-price-badge">Most Popular</span>}
+                  {plan.badge && <span className="ls-price-badge">{plan.badge}</span>}
                   <h3 className="ls-price-name">{plan.name}</h3>
                   <div className="ls-price-row">
                     <span className="ls-price-amount">{plan.price}</span>
@@ -214,7 +182,7 @@ export default function LandingSections({ activeSection, onGetStarted, onNavigat
                   <button
                     type="button"
                     className={`ls-price-btn ${plan.highlighted ? 'ls-price-btn--pro' : ''}`}
-                    onClick={onGetStarted}
+                    onClick={() => (onSelectPlan ? onSelectPlan(plan) : onGetStarted())}
                   >
                     {plan.cta}
                     <ArrowRight size={15} />

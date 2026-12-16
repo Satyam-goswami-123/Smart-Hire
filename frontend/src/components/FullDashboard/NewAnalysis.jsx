@@ -3,7 +3,13 @@ import ProgressBar from './ProgressBar'
 import UploadSection from './UploadSection'
 import './NewAnalysis.css'
 
-export default function NewAnalysis({ onAnalyze }) {
+export default function NewAnalysis({
+  onAnalyze,
+  authUser,
+  onRequestLogin,
+  onQuotaExceeded,
+  planVersion,
+}) {
   const [resumeAdded, setResumeAdded] = useState(false)
   const [jdAdded, setJdAdded] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
@@ -26,6 +32,10 @@ export default function NewAnalysis({ onAnalyze }) {
         onAnalyze={handleAnalyzeStart}
         onResumeChange={setResumeAdded}
         onJdChange={setJdAdded}
+        authUser={authUser}
+        onRequestLogin={onRequestLogin}
+        onQuotaExceeded={onQuotaExceeded}
+        planVersion={planVersion}
       />
     </div>
   )

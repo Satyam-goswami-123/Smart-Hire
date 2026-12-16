@@ -389,3 +389,30 @@
     justify-content: center;
   }
 }
+
+.upload-quota-pill {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  background: #EFF6FF;
+  border: 1px solid #DBEAFE;
+  color: #1E3A8A;
+  font-size: 12.5px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  margin-top: 6px;
+  text-align: center;
+}
+
+.upload-quota-upgrade {
+  background: #2563EB;
+  color: #FFFFFF;
+  border: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}

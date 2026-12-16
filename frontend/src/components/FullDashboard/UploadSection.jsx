@@ -1,10 +1,23 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { FileText, Check, Trash2, ArrowRight, UploadCloud, ClipboardPaste, Upload, Loader2 } from 'lucide-react'
+import { FileText, Check, Trash2, ArrowRight, UploadCloud, ClipboardPaste, Upload, Loader2, Crown } from 'lucide-react'
 import { extractFileText } from '../../utils/pdfExtractor'
 import { analyzeResumeMatch } from '../../utils/matchingEngine'
+import {
+  canRunAnalysis,
+  recordAnalysisUsage,
+  getRetentionDays,
+  syncPlanFromServer,
+} from '../../utils/authAndPlanStore'
 import './UploadSection.css'
 
-export default function UploadSection({ onAnalyze, onResumeChange, onJdChange }) {
+export default function UploadSection({
+  onAnalyze,
+  onResumeChange,
+  onJdChange,
+  authUser,
+  onRequestLogin,
+  onQuotaExceeded,
+}) {
   // State for Resume
   const [resumeFile, setResumeFile] = useState(null)
   
@@ -84,7 +97,26 @@ export default function UploadSection({ onAnalyze, onResumeChange, onJdChange })
     if (jdInputRef.current) jdInputRef.current.value = ''
   }
 
+  const requireAuth = (reason) => {
+    if (!authUser) {
+      if (onRequestLogin) onRequestLogin(reason)
+      return false
+    }
+    return true
+  }
+
+  const handleTriggerResumePicker = () => {
+    if (!requireAuth('Sign in with Google or Email to select and upload your resume.')) return
+    resumeInputRef.current?.click()
+  }
+
+  const handleTriggerJdPicker = () => {
+    if (!requireAuth('Sign in with Google or Email to upload a Job Description.')) return
+    jdInputRef.current?.click()
+  }
+
   const handleStartPaste = () => {
+    if (!requireAuth('Sign in with Google or Email to add a Job Description.')) return
     setIsPastingJD(true)
     setTempJdText(jdText)
   }
@@ -103,6 +135,14 @@ export default function UploadSection({ onAnalyze, onResumeChange, onJdChange })
 
     // --- Analyze Handler ---
   const handleAnalyze = async () => {
+    if (!requireAuth('Sign in to run AI resume analysis.')) return
+
+    const quota = canRunAnalysis(authUser?.email)
+    if (!quota.allowed) {
+      if (onQuotaExceeded) onQuotaExceeded(quota)
+      return
+    }
+
     if (!resumeFile) {
       alert("Please upload your resume before analyzing.")
       return
@@ -125,15 +165,27 @@ export default function UploadSection({ onAnalyze, onResumeChange, onJdChange })
           if (resumeFile && resumeFile.raw) formData.append("resume", resumeFile.raw)
           if (jdFile && jdFile.raw) formData.append("jdFile", jdFile.raw)
           else if (jdText) formData.append("jdText", jdText)
+          if (authUser?.email) formData.append("userEmail", authUser.email)
+          formData.append("retentionDays", String(getRetentionDays(authUser?.email)))
 
           const response = await fetch(`${apiBase}/api/analyze`, {
             method: "POST",
             body: formData,
           })
+          if (response.status === 403) {
+            const errJson = await response.json().catch(() => ({}))
+            if (errJson.quotaExceeded && onQuotaExceeded) {
+              onQuotaExceeded({ reason: errJson.error })
+              return
+            }
+          }
           if (response.ok) {
             const result = await response.json()
             analysisResult = result.data
             record = result.record
+            if (result.userPlan && authUser?.email) {
+              syncPlanFromServer(authUser.email, result.userPlan)
+            }
           }
         } catch (fetchErr) {
           console.warn("Backend API unavailable, falling back to instant in-browser engine:", fetchErr)
@@ -158,6 +210,9 @@ export default function UploadSection({ onAnalyze, onResumeChange, onJdChange })
         analysisResult = analyzeResumeMatch(resumeText, targetJdText)
       }
 
+      // Count usage against user's plan quota
+      recordAnalysisUsage(authUser?.email)
+
       if (onAnalyze) {
         onAnalyze({
           resume: resumeFile,
@@ -173,6 +228,8 @@ export default function UploadSection({ onAnalyze, onResumeChange, onJdChange })
       setIsAnalyzing(false)
     }
   }
+
+  const quotaInfo = authUser ? canRunAnalysis(authUser.email) : null
 
   return (
     <div className="upload-wrapper">
@@ -219,7 +276,7 @@ export default function UploadSection({ onAnalyze, onResumeChange, onJdChange })
               <div className="upload-card__file-size">{resumeFile.size}</div>
             </div>
           ) : (
-            <div className="upload-card__dropzone" style={{ borderColor: '#93C5FD', backgroundColor: '#EFF6FF', cursor: 'pointer' }} onClick={() => resumeInputRef.current?.click()}>
+            <div className="upload-card__dropzone" style={{ borderColor: '#93C5FD', backgroundColor: '#EFF6FF', cursor: 'pointer' }} onClick={handleTriggerResumePicker}>
               <div className="upload-card__dropzone-icon" style={{ backgroundColor: '#3B82F6' }}>
                 <UploadCloud size={24} color="#fff" />
               </div>
@@ -228,7 +285,15 @@ export default function UploadSection({ onAnalyze, onResumeChange, onJdChange })
               <span>PDF, DOCX (Max 5MB)</span>
 
               <div className="upload-card__dropzone-actions" style={{ justifyContent: 'center' }}>
-                <button className="upload-card__btn-outline" style={{ borderColor: '#3B82F6', color: '#2563EB' }}>
+                <button
+                  type="button"
+                  className="upload-card__btn-outline"
+                  style={{ borderColor: '#3B82F6', color: '#2563EB' }}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleTriggerResumePicker()
+                  }}
+                >
                   <Upload size={16} color="#2563EB" />
                   Select File
                 </button>
@@ -318,11 +383,11 @@ export default function UploadSection({ onAnalyze, onResumeChange, onJdChange })
               <span>PDF, DOCX or TXT (Max 10MB)</span>
 
               <div className="upload-card__dropzone-actions">
-                <button className="upload-card__btn-outline" onClick={handleStartPaste}>
+                <button type="button" className="upload-card__btn-outline" onClick={handleStartPaste}>
                   <ClipboardPaste size={16} color="#8B5CF6" />
                   Paste JD
                 </button>
-                <button className="upload-card__btn-outline" onClick={() => jdInputRef.current?.click()}>
+                <button type="button" className="upload-card__btn-outline" onClick={handleTriggerJdPicker}>
                   <Upload size={16} color="#8B5CF6" />
                   Upload JD
                 </button>
@@ -360,6 +425,27 @@ export default function UploadSection({ onAnalyze, onResumeChange, onJdChange })
         </button>
         {(!resumeAdded || !jdAdded) && (
           <div className="upload-footer__hint">Please add both resume and job description to continue</div>
+        )}
+        {quotaInfo && (
+          <div className="upload-quota-pill">
+            <Crown size={13} color="#2563EB" />
+            <span>
+              <strong>{quotaInfo.config.name}</strong> ({quotaInfo.config.price}) •{' '}
+              {quotaInfo.remaining === 'Unlimited'
+                ? 'Unlimited analyses active'
+                : `${quotaInfo.remaining} of ${quotaInfo.state.maxAnalyses ?? quotaInfo.config.maxAnalyses} analyses left`}{' '}
+              • {quotaInfo.config.retentionDays === 365 ? '1-year' : `${quotaInfo.config.retentionDays}-day`} history
+            </span>
+            {!quotaInfo.allowed && (
+              <button
+                type="button"
+                className="upload-quota-upgrade"
+                onClick={() => onQuotaExceeded && onQuotaExceeded(quotaInfo)}
+              >
+                Upgrade Plan
+              </button>
+            )}
+          </div>
         )}
       </div>
     </div>

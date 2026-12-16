@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Trash2, ExternalLink, RefreshCw, PlusCircle, AlertCircle, CheckCircle } from 'lucide-react';
+import { Search, Trash2, ExternalLink, RefreshCw, PlusCircle, AlertCircle, CheckCircle, Clock } from 'lucide-react';
+import { pruneExpiredHistory, getRetentionDays } from '../../utils/authAndPlanStore';
 import './History.css';
 
 const DEFAULT_DEMO_DATA = [
@@ -80,11 +81,12 @@ const DEFAULT_DEMO_DATA = [
   }
 ];
 
-export default function History({ onSelectAnalysis, onNewAnalysis }) {
+export default function History({ onSelectAnalysis, onNewAnalysis, authUser }) {
   const [historyList, setHistoryList] = useState([]);
   const [filter, setFilter] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const retentionDays = getRetentionDays(authUser?.email);
 
   // Load from both backend API and localStorage
   const apiBase = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5001' : '');
@@ -96,7 +98,8 @@ export default function History({ onSelectAnalysis, onNewAnalysis }) {
     // 1. Try fetching from Backend API if configured
     if (apiBase) {
       try {
-        const res = await fetch(`${apiBase}/api/history`);
+        const query = authUser?.email ? `?userEmail=${encodeURIComponent(authUser.email)}&retentionDays=${retentionDays}` : '';
+        const res = await fetch(`${apiBase}/api/history${query}`);
         if (res.ok) {
           const json = await res.json();
           if (json.history && json.history.length > 0) {
@@ -113,11 +116,18 @@ export default function History({ onSelectAnalysis, onNewAnalysis }) {
       try {
         const local = localStorage.getItem('smarthire_analysis_history');
         if (local) {
-          items = JSON.parse(local);
+          const parsed = JSON.parse(local);
+          const pruned = pruneExpiredHistory(parsed, authUser?.email);
+          if (pruned.length !== parsed.length) {
+            localStorage.setItem('smarthire_analysis_history', JSON.stringify(pruned));
+          }
+          items = pruned;
         }
       } catch (err) {
         console.error('Error parsing localStorage history:', err);
       }
+    } else {
+      items = pruneExpiredHistory(items, authUser?.email);
     }
 
     // 3. Fallback to demo items if never analyzed before
@@ -174,8 +184,12 @@ export default function History({ onSelectAnalysis, onNewAnalysis }) {
       <div className="history__header">
         <div>
           <h1 className="history__title">Analysis History</h1>
-          <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#6B7280' }}>
-            Saved locally in browser and synchronized with server storage
+          <p style={{ margin: '4px 0 0 0', fontSize: '13.5px', color: '#6B7280', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Clock size={14} />
+            <span>
+              Retention policy: <strong>{retentionDays === 365 ? '1 Year (365 days)' : `${retentionDays} days`}</strong>
+              {retentionDays === 15 ? ' (older records auto-removed on Free plan)' : ''}
+            </span>
           </p>
         </div>
         <div className="history__controls">
