@@ -521,7 +521,7 @@ function startServer(connected) {
   mongooseConnected = Boolean(connected);
   const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`SmartHire Backend running on port ${PORT}`);
-    console.log(`Engine: SmartHire Built-in Engine v4 (No API key needed)`);
+    console.log(`Engine: SmartHire Hybrid Engine v5 (Evidence-Verified, No API key needed)`);
     console.log(`History Storage: ${mongooseConnected ? "MongoDB" : HISTORY_FILE}`);
   });
   server.on("error", (err) => {

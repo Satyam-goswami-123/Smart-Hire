@@ -153,8 +153,11 @@ export default function ResumeAnalysis({ analysisData, onUpgrade }) {
   
   const matchedSkills = Array.isArray(result.matchedSkills) ? result.matchedSkills : ['React', 'JavaScript', 'Node.js', 'Git'];
   const missingSkills = Array.isArray(result.missingSkills) ? result.missingSkills : ['Docker', 'AWS', 'Kubernetes', 'CI/CD'];
-  const totalJdSkills = (matchedSkills.length + missingSkills.length > 0) 
-    ? (matchedSkills.length + missingSkills.length) 
+  const preferredSkills = Array.isArray(result.preferredSkills) ? result.preferredSkills : [];
+  const matchedEvidenceMap = new Map((result.evidence?.matched || []).map((item) => [item.skill, item]));
+  const preferredEvidenceMap = new Map((result.evidence?.preferredMissing || []).map((item) => [item.skill, item]));
+  const totalJdSkills = (matchedSkills.length + missingSkills.length + preferredSkills.length > 0)
+    ? (matchedSkills.length + missingSkills.length + preferredSkills.length)
     : (result.totalJdSkills || 1);
 
   const matchSubtitle = matchScore >= 80 ? 'Strong Match' : matchScore >= 50 ? 'Average Match' : 'Weak Match';
@@ -295,17 +298,28 @@ export default function ResumeAnalysis({ analysisData, onUpgrade }) {
           <div className="ra-skill-legend">
             <span className="ra-legend-dot" style={{ background: '#2563EB' }} />Matched ({matchedSkills.length})
             <span className="ra-legend-dot ml" style={{ background: '#EF4444' }} />Missing ({missingSkills.length})
-            <span className="ra-legend-dot ml" style={{ background: '#F59E0B' }} />Partial (0)
+            <span className="ra-legend-dot ml" style={{ background: '#F59E0B' }} />Preferred ({preferredSkills.length})
           </div>
           <div className="ra-skill-body">
-            <DonutChart matched={matchedSkills.length} missing={missingSkills.length} partial={0} total={totalJdSkills} />
+            <DonutChart matched={matchedSkills.length} missing={missingSkills.length} partial={preferredSkills.length} total={totalJdSkills} />
             <div className="ra-skill-tags">
               <div className="ra-tags-group">
                 <div className="ra-tags-label">Matched Skills</div>
                 <div className="ra-tags">
-                  {matchedSkills.length > 0 ? matchedSkills.map(s => (
-                    <span key={s} className="ra-tag ra-tag--matched">{s}</span>
-                  )) : <span className="ra-tag">None found</span>}
+                  {matchedSkills.length > 0 ? matchedSkills.map(s => {
+                    const ev = matchedEvidenceMap.get(s);
+                    const tip = ev
+                      ? `Verified in ${ev.resumeSection}${ev.resumeMatchedAs && ev.resumeMatchedAs !== s ? ` as "${ev.resumeMatchedAs}"` : ''}: ${ev.resumeSnippet || ''}`
+                      : s;
+                    return (
+                      <span key={s} className="ra-tag ra-tag--matched" title={tip}>
+                        {s}
+                        {ev?.resumeSection && ev.resumeSection !== 'General' && (
+                          <span className="ra-tag-src"> · {ev.resumeSection}</span>
+                        )}
+                      </span>
+                    );
+                  }) : <span className="ra-tag">None found</span>}
                 </div>
               </div>
               <div className="ra-tags-group mt-8">
@@ -316,6 +330,21 @@ export default function ResumeAnalysis({ analysisData, onUpgrade }) {
                   )) : <span className="ra-tag">None missing!</span>}
                 </div>
               </div>
+              {preferredSkills.length > 0 && (
+                <div className="ra-tags-group mt-8">
+                  <div className="ra-tags-label">Preferred / Bonus (Optional)</div>
+                  <div className="ra-tags">
+                    {preferredSkills.map(s => {
+                      const ev = preferredEvidenceMap.get(s);
+                      return (
+                        <span key={s} className="ra-tag ra-tag--preferred" title={ev?.jdSnippet || 'Listed as preferred/optional in JD'}>
+                          {s}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

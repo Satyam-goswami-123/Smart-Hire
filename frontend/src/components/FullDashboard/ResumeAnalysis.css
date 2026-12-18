@@ -320,7 +320,9 @@
 
 .ra-tag--matched { background: #EFF6FF; color: #1D4ED8; }
 .ra-tag--missing { background: #FEF2F2; color: #DC2626; }
+.ra-tag--preferred { background: #FFFBEB; color: #B45309; }
 .ra-tag--keyword { background: #F3E8FF; color: #7C3AED; }
+.ra-tag-src { font-size: 9.5px; font-weight: 500; opacity: 0.72; }
 
 /* ── KEYWORD BAR ── */
 .ra-keyword-bar-wrap { margin: 8px 0 4px; }

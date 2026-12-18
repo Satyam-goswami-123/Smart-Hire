@@ -1,17 +1,18 @@
 // ============================================================
-// SmartHire AI - Built-in Intelligent Analysis Engine v4
-// Zero API Key, Zero Cost, 100% Instant & Offline
+// SmartHire AI - Hybrid Deterministic Analysis Engine v5
+// Document Cleaning -> Section Detection -> Context-Aware Extraction ->
+// Canonical Normalization -> Evidence Verification -> Validation Layer
 // ============================================================
 
 const SKILLS_DB = {
   frontend: [
-    "React", "React.js", "Next.js", "Vue", "Vue.js", "Nuxt.js", "Angular", "Svelte",
-    "HTML", "HTML5", "CSS", "CSS3", "SASS", "SCSS", "Tailwind", "Tailwind CSS",
+    "React", "React.js", "ReactJS", "Next.js", "NextJS", "Vue", "Vue.js", "VueJS", "Nuxt.js", "Angular", "Svelte",
+    "HTML", "HTML5", "CSS", "CSS3", "SASS", "SCSS", "Tailwind", "Tailwind CSS", "TailwindCSS",
     "Bootstrap", "Material UI", "Chakra UI", "Redux", "Zustand", "MobX", "Webpack",
     "Vite", "TypeScript", "JavaScript", "ES6", "jQuery", "Three.js", "D3.js", "Framer Motion"
   ],
   backend: [
-    "Node.js", "Express", "Express.js", "Django", "Flask", "FastAPI", "Spring Boot",
+    "Node.js", "NodeJS", "Node", "Express", "Express.js", "ExpressJS", "Django", "Flask", "FastAPI", "Spring Boot",
     "Spring", "Laravel", "Ruby on Rails", "ASP.NET", ".NET", "Golang", "Go", "Rust",
     "PHP", "NestJS", "Fastify", "GraphQL", "REST API", "RESTful", "WebSocket", "gRPC",
     "Microservices", "Serverless", "AWS Lambda", "Kafka", "RabbitMQ", "Celery"
@@ -19,22 +20,22 @@ const SKILLS_DB = {
   databases: [
     "MongoDB", "PostgreSQL", "Postgres", "MySQL", "SQLite", "Redis", "Cassandra",
     "DynamoDB", "Firebase", "Firestore", "Supabase", "Oracle", "SQL Server", "MariaDB",
-    "Elasticsearch", "Prisma", "Mongoose", "TypeORM", "Sequelize", "SQL", "NoSQL"
+    "Elasticsearch", "Prisma", "Mongoose", "TypeORM", "Sequelize", "SQL", "NoSQL", "Snowflake"
   ],
   cloud_devops: [
     "AWS", "Azure", "GCP", "Google Cloud", "Heroku", "Vercel", "Netlify", "DigitalOcean",
     "Kubernetes", "Docker", "Terraform", "Ansible", "Jenkins", "CI/CD", "GitHub Actions",
     "GitLab CI", "Linux", "Ubuntu", "Bash", "Shell Scripting", "Nginx", "Apache",
-    "Prometheus", "Grafana", "CloudWatch"
+    "Prometheus", "Grafana", "CloudWatch", "OAuth"
   ],
   ai_ml_data: [
     "Machine Learning", "Deep Learning", "TensorFlow", "PyTorch", "Keras", "Scikit-learn",
     "NLP", "Computer Vision", "OpenCV", "Pandas", "NumPy", "Matplotlib", "Seaborn",
     "Hugging Face", "LangChain", "LLM", "Data Science", "Data Analysis", "Data Engineering",
-    "MLOps", "Generative AI", "RAG", "Vector DB"
+    "MLOps", "Generative AI", "RAG", "Vector DB", "Spark", "Apache Spark", "Airflow"
   ],
   languages: [
-    "Python", "Java", "C++", "C", "C#", "Kotlin", "Swift", "Ruby", "Go", "Rust",
+    "Python", "Java", "C++", "C", "C#", "Kotlin", "Swift", "iOS", "Xcode", "Ruby", "Go", "Rust",
     "Scala", "R", "Dart", "Flutter", "React Native"
   ],
   tools_methodologies: [
@@ -48,8 +49,78 @@ const SKILLS_DB = {
   ]
 };
 
-const ALL_SKILLS = Object.values(SKILLS_DB).flat();
+const ALL_SKILLS = Array.from(new Set(Object.values(SKILLS_DB).flat()));
 const SOFT_SKILL_SET = new Set(SKILLS_DB.soft_skills.map(s => s.toLowerCase()));
+
+// Canonical skill normalization (HTML5 == HTML, React.js == React, Node.js == Node, etc.)
+const CANONICAL_ALIASES = {
+  "html5": "html",
+  "html": "html",
+  "css3": "css",
+  "css": "css",
+  "react.js": "react",
+  "reactjs": "react",
+  "react": "react",
+  "next.js": "nextjs",
+  "nextjs": "nextjs",
+  "vue.js": "vue",
+  "vuejs": "vue",
+  "vue": "vue",
+  "nuxt.js": "nuxtjs",
+  "nuxtjs": "nuxtjs",
+  "node.js": "node",
+  "nodejs": "node",
+  "node": "node",
+  "express.js": "express",
+  "expressjs": "express",
+  "express": "express",
+  "postgres": "postgresql",
+  "postgresql": "postgresql",
+  "golang": "go",
+  "go": "go",
+  "tailwind css": "tailwind",
+  "tailwindcss": "tailwind",
+  "tailwind": "tailwind",
+  "es6": "javascript",
+  "js": "javascript",
+  "javascript": "javascript",
+  "ts": "typescript",
+  "typescript": "typescript",
+  "k8s": "kubernetes",
+  "kubernetes": "kubernetes",
+  "google cloud": "gcp",
+  "gcp": "gcp",
+  "amazon web services": "aws",
+  "aws": "aws",
+  "restful": "rest api",
+  "rest": "rest api",
+  "rest api": "rest api",
+  "spring boot": "spring",
+  "spring framework": "spring",
+  "spring": "spring",
+  "scikit-learn": "scikit-learn",
+  "sklearn": "scikit-learn",
+  "mongo": "mongodb",
+  "mongodb": "mongodb",
+  "asp.net": "dotnet",
+  ".net": "dotnet",
+  "c#": "csharp",
+  "c++": "cpp",
+  "ci/cd": "cicd",
+  "sass": "sass",
+  "scss": "sass",
+  "py": "python",
+  "python3": "python",
+  "python": "python",
+  "apache spark": "spark",
+  "spark": "spark"
+};
+
+function normalizeSkill(skill) {
+  if (!skill) return "";
+  const key = String(skill).toLowerCase().trim().replace(/\s+/g, " ");
+  return CANONICAL_ALIASES[key] || key;
+}
 
 // Regex patterns for section headers
 const SECTION_PATTERNS = {
@@ -61,6 +132,15 @@ const SECTION_PATTERNS = {
   projects: /(?:projects|portfolio|personal projects|key achievements)/i,
   certifications: /(?:certif|credential|license|training|course completion)/i,
   linkedin_github: /(?:linkedin\.com|github\.com|gitlab\.com|portfolio)/i,
+};
+
+const SECTION_HEADING_REGEX = {
+  Summary: /^\s*(?:professional\s+)?(?:summary|profile|about\s+me|objective|overview)\b[:\- ]*$/i,
+  Skills: /^\s*(?:technical\s+)?(?:skills|technologies|tech\s+stack|core\s+competencies|tools|expertise)\b[:\- ]*$/i,
+  Experience: /^\s*(?:work\s+|professional\s+)?(?:experience|employment|work\s+history|internships?)\b[:\- ]*$/i,
+  Projects: /^\s*(?:key\s+|personal\s+|academic\s+)?(?:projects|portfolio)\b[:\- ]*$/i,
+  Education: /^\s*(?:education|academic\s+background|qualifications)\b[:\- ]*$/i,
+  Certifications: /^\s*(?:certifications?|licenses?|credentials?|courses?)\b[:\- ]*$/i,
 };
 
 // Action verbs list
@@ -76,6 +156,7 @@ const SKILL_ALIASES = {
   "react.js": "react",
   "react": "react",
   "next.js": "nextjs",
+  "nextjs": "nextjs",
   "vue.js": "vue",
   "vue": "vue",
   "nuxt.js": "vue",
@@ -95,6 +176,7 @@ const SKILL_ALIASES = {
   "redux": "redux",
   "zustand": "redux",
   "node.js": "nodejs",
+  "node": "nodejs",
   "express": "express",
   "express.js": "express",
   "nestjs": "nodejs",
@@ -378,52 +460,256 @@ const TECH_QUESTION_BANK = {
   ]
 };
 
-// Extract skills matching dictionary + dynamic high-priority technical terms
+// Stage 1: Clean extracted PDF / text documents while preserving line structure
+function cleanDocumentText(text) {
+  if (!text) return "";
+  return String(text)
+    .replace(/\r\n?/g, "\n")
+    .replace(/\u00A0/g, " ")
+    .replace(/([a-zA-Z])-\n([a-zA-Z])/g, "$1$2")
+    .replace(/[•▪◦●►]/g, " ")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+// Stage 2: Detect document sections per line so every matched skill carries source evidence
+function parseDocumentSections(cleanedText) {
+  const lines = cleanedText.split("\n");
+  let currentSection = "General";
+  const annotatedLines = [];
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    let switched = false;
+    for (const [secName, regex] of Object.entries(SECTION_HEADING_REGEX)) {
+      if (regex.test(line)) {
+        currentSection = secName;
+        switched = true;
+        break;
+      }
+    }
+
+    // Inline heading like "Skills: React, HTML5, MongoDB"
+    if (!switched) {
+      const inlineMatch = line.match(/^(Summary|Skills|Technical Skills|Experience|Projects|Education|Certifications)\s*[:-]\s*(.+)$/i);
+      if (inlineMatch) {
+        const heading = inlineMatch[1].toLowerCase();
+        if (heading.includes("skill")) currentSection = "Skills";
+        else if (heading.includes("project")) currentSection = "Projects";
+        else if (heading.includes("experience")) currentSection = "Experience";
+        else if (heading.includes("summary")) currentSection = "Summary";
+        else if (heading.includes("education")) currentSection = "Education";
+        else if (heading.includes("certif")) currentSection = "Certifications";
+      }
+    }
+
+    annotatedLines.push({ section: currentSection, line });
+  }
+
+  return annotatedLines;
+}
+
+const PREFERRED_LINE_REGEX = /\b(?:preferred|nice[- ]to[- ]have|optional|bonus|good\s+to\s+have|plus|desirable|advantage(?:ous)?|not\s+mandatory)\b/i;
+
+// Context-sensitive validation for short / ambiguous skills like R, C, Go, Express, Spring, Swift
+function isAmbiguousSkillValidInLine(skill, line, section) {
+  const trimmed = line.trim();
+
+  if (skill === "R") {
+    // Reject R&D, HR, initials (R. Sharma), or lowercase "r"
+    if (/\b(?:R\s*&\s*D|R\.D\.|HR|PR|CR|OR|MR|DR|SR|A\/R|P\/R)\b/i.test(trimmed)) {
+      // Only allow if explicit R language also appears outside R&D/HR
+      const cleaned = trimmed.replace(/\b(?:R\s*&\s*D|R\.D\.|HR|PR|CR|OR|MR|DR|SR|A\/R|P\/R)\b/gi, " ");
+      if (!/(?<![a-zA-Z0-9_.])R(?![a-zA-Z0-9_.])/.test(cleaned)) return false;
+    }
+    // Must be uppercase R
+    if (!/(?<![a-zA-Z0-9_.])R(?![a-zA-Z0-9_.])/.test(trimmed)) return false;
+    // Reject initials like "R. Goswami"
+    if (/\bR\.\s*[A-Z][a-z]+/.test(trimmed)) return false;
+
+    const hasTechContext =
+      section === "Skills" ||
+      /\b(?:R\s+(?:programming|language|studio|shiny)|RStudio|Python\s*[/,&]\s*R|R\s*[/,&]\s*Python|SQL\s*[/,&]\s*R|R\s*[/,&]\s*SQL|ggplot|dplyr|statistics|statistical|data\s+(?:science|analysis|analytics))\b/i.test(trimmed);
+    return hasTechContext;
+  }
+
+  if (skill === "C") {
+    if (!/(?<![a-zA-Z0-9_.])C(?![a-zA-Z0-9_.+#])/.test(trimmed)) return false;
+    if (/\b(?:Vitamin\s+C|Option\s+C|Section\s+C|Grade\s+C|C-level|C-suite|C\.V\.|A\/C|N\/C)\b/i.test(trimmed)) {
+      const cleaned = trimmed.replace(/\b(?:Vitamin\s+C|Option\s+C|Section\s+C|Grade\s+C|C-level|C-suite|C\.V\.|A\/C|N\/C)\b/gi, " ");
+      if (!/(?<![a-zA-Z0-9_.])C(?![a-zA-Z0-9_.+#])/.test(cleaned)) return false;
+    }
+    return (
+      section === "Skills" ||
+      /\b(?:C\s*\/\s*C\+\+|C\s+(?:programming|language)|(?:Java|Python|C\+\+|Rust|Go|Embedded|Linux)[^.\n]{0,25}\bC\b|\bC\b[^.\n]{0,25}(?:Java|Python|C\+\+|Rust|Embedded|Linux|programming))\b/.test(trimmed)
+    );
+  }
+
+  if (skill === "Go") {
+    if (/\bGolang\b/i.test(trimmed)) return true;
+    // Require uppercase Go (never English verb "go") + programming/skills context
+    if (!/(?<![a-zA-Z0-9_])Go(?![a-zA-Z0-9_])/.test(trimmed)) return false;
+    return (
+      section === "Skills" ||
+      /\b(?:Go\s+(?:developer|engineer|backend|microservices|programming|language|\(Golang\))|(?:using|with|in|Python|Java|Rust|Node\.js|Kubernetes|Docker)[^.\n]{0,25}\bGo\b|\bGo\s*[,/&]\s*(?:Python|Java|Rust|Node|Docker|Kubernetes))\b/.test(trimmed)
+    );
+  }
+
+  if (skill === "Spring") {
+    if (/\bSpring\s+(?:Boot|Framework|MVC|Data|Security|Cloud|Batch)\b/i.test(trimmed)) return true;
+    if (/\bSpring\s+(?:20\d{2}|19\d{2}|semester|term|break|intern)\b/i.test(trimmed) && !/\b(?:Java|Hibernate|JPA|Microservices|Maven|Gradle)\b/i.test(trimmed)) {
+      return false;
+    }
+    return /\bSpring\b/.test(trimmed);
+  }
+
+  if (skill === "Express") {
+    if (/\bExpress(?:\.js|JS)\b/i.test(trimmed)) return true;
+    if (!/\bExpress\b/.test(trimmed)) return false;
+    return section === "Skills" || /\b(?:Node\.?js|MongoDB|React|MERN|REST|API|backend|server|middleware)\b/i.test(trimmed);
+  }
+
+  if (skill === "Swift") {
+    if (!/\bSwift\b/.test(trimmed)) return false;
+    return section === "Skills" || /\b(?:iOS|Xcode|SwiftUI|UIKit|Objective-C|Kotlin|mobile|Apple)\b/i.test(trimmed);
+  }
+
+  return true;
+}
+
+function isNegatedInLine(skill, line) {
+  const escaped = skill.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
+  const pattern = new RegExp(
+    `(?:no|not|without|don't\\s+need|do\\s+not\\s+need|not\\s+required\\s*:?)\\s+(?:prior\\s+)?(?:experience\\s+(?:with|in)\\s+)?${escaped}\\b|\\b${escaped}\\s+(?:is\\s+)?not\\s+(?:required|needed|mandatory)`,
+    "i"
+  );
+  return pattern.test(line);
+}
+
+// Compound overlap suppression (e.g., "Tailwind CSS" shouldn't separately trigger "CSS" unless "CSS" appears elsewhere)
+const COMPOUND_PARENTS = {
+  "CSS": [/Tailwind\s+CSS/i],
+  "Tailwind": [/Tailwind\s+CSS/i],
+  "React": [/React\s+Native/i],
+  "Java": [/JavaScript/i],
+  "SQL": [/\b(?:PostgreSQL|MySQL|SQLite|NoSQL|SQL\s+Server)\b/i],
+  "API": [/\bREST\s+API\b/i],
+  "AWS": [/\bAWS\s+Lambda\b/i],
+  "Spring": [/\bSpring\s+Boot\b/i],
+};
+
+function hasStandaloneOccurrence(skill, line) {
+  let stripped = line;
+  const parents = COMPOUND_PARENTS[skill];
+  if (parents) {
+    for (const p of parents) {
+      stripped = stripped.replace(new RegExp(p.source, "gi"), " ");
+    }
+  }
+  const escaped = skill.toLowerCase().replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
+  const regex = new RegExp(`(?<![a-zA-Z0-9_])(${escaped})(?![a-zA-Z0-9_])`, "i");
+  return regex.test(stripped);
+}
+
+// Stage 3: Extract skills with section evidence & requirement priority (mandatory vs preferred)
+function extractSkillRecords(text, { isJD = false } = {}) {
+  const cleaned = cleanDocumentText(text);
+  if (!cleaned) return [];
+
+  const annotatedLines = parseDocumentSections(cleaned);
+  const byCanonical = new Map();
+  const ambiguousSet = new Set(["R", "C", "Go", "Spring", "Express", "Swift"]);
+
+  for (const { section, line } of annotatedLines) {
+    const isLinePreferred = isJD && PREFERRED_LINE_REGEX.test(line);
+
+    // 1. Dictionary scan
+    for (const skill of ALL_SKILLS) {
+      if (ambiguousSet.has(skill)) {
+        if (!isAmbiguousSkillValidInLine(skill, line, section)) continue;
+      } else {
+        if (!hasStandaloneOccurrence(skill, line)) continue;
+      }
+
+      if (isNegatedInLine(skill, line)) continue;
+
+      const canonical = normalizeSkill(skill);
+      const priority = isLinePreferred || (isJD && SOFT_SKILL_SET.has(skill.toLowerCase()) && /preferred|plus|bonus|optional/i.test(line))
+        ? "preferred"
+        : "mandatory";
+
+      if (!byCanonical.has(canonical)) {
+        byCanonical.set(canonical, {
+          skill,
+          canonical,
+          section,
+          snippet: line.length > 140 ? line.slice(0, 137) + "..." : line,
+          priority,
+          isSoft: SOFT_SKILL_SET.has(skill.toLowerCase()),
+        });
+      } else {
+        const existing = byCanonical.get(canonical);
+        // Prefer more specific display label (e.g., "React.js" or "Spring Boot") and mandatory if mentioned as mandatory anywhere
+        if (existing.priority === "preferred" && priority === "mandatory") {
+          existing.priority = "mandatory";
+        }
+        if (skill.length > existing.skill.length) {
+          existing.skill = skill;
+        }
+      }
+    }
+
+    // 2. Dynamic uppercase technical acronyms (strictly case-sensitive)
+    const strippedLine = line.replace(/\bREST\s+API\b/gi, " ");
+    const acronymMatches = strippedLine.match(/\b[A-Z]{2,5}\b/g) || [];
+    const validAcronyms = new Set(["API", "SDK", "CLI", "ETL", "CRM", "ERP", "SaaS", "PaaS", "IaaS", "RPC", "ORM", "UI", "UX", "SEO", "CDN", "WAF", "IAM", "JWT", "SSO"]);
+    for (const acr of acronymMatches) {
+      if (!validAcronyms.has(acr)) continue;
+      if (isNegatedInLine(acr, line)) continue;
+      const canonical = normalizeSkill(acr);
+      if (!byCanonical.has(canonical)) {
+        byCanonical.set(canonical, {
+          skill: acr,
+          canonical,
+          section,
+          snippet: line.length > 140 ? line.slice(0, 137) + "..." : line,
+          priority: isLinePreferred ? "preferred" : "mandatory",
+          isSoft: false,
+        });
+      }
+    }
+  }
+
+  return Array.from(byCanonical.values());
+}
+
+// Public simple skill array extractor (preserving backward compatibility)
 function extractSkills(text) {
-  if (!text) return [];
-  const lower = text.toLowerCase();
-  const found = new Set();
-
-  // 1. Dictionary scan
-  for (const skill of ALL_SKILLS) {
-    const escaped = skill.toLowerCase().replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
-    const regex = new RegExp(`(?<![a-zA-Z0-9_])(${escaped})(?![a-zA-Z0-9_])`, "i");
-    if (regex.test(lower)) {
-      found.add(skill);
-    }
-  }
-
-  // 2. Dynamic Acronyms & Tech terms
-  const acronymMatches = text.match(/\b[A-Z]{2,5}\b/g) || [];
-  const validAcronyms = new Set(["API", "SDK", "CLI", "ETL", "CRM", "ERP", "SaaS", "PaaS", "IaaS", "RPC", "ORM", "UI", "UX", "SEO", "CDN", "WAF", "IAM", "JWT", "SSO"]);
-  for (const acr of acronymMatches) {
-    if (validAcronyms.has(acr)) {
-      found.add(acr);
-    }
-  }
-
-  return Array.from(found);
+  return extractSkillRecords(text).map((r) => r.skill);
 }
 
 // Check ATS Checklist items
 function evaluateATSChecklist(text) {
-  const hasEmail = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/.test(text);
-  const hasPhone = /(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}|\b\d{10}\b/.test(text);
+  const cleaned = cleanDocumentText(text);
+  const hasEmail = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/.test(cleaned);
+  const hasPhone = /(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}|\b\d{10}\b/.test(cleaned);
   const hasContact = hasEmail || hasPhone;
-  const hasSummary = SECTION_PATTERNS.summary.test(text);
-  const hasSkills = SECTION_PATTERNS.skills.test(text);
-  const hasExperience = SECTION_PATTERNS.experience.test(text);
-  const hasEducation = SECTION_PATTERNS.education.test(text);
-  const hasProjects = SECTION_PATTERNS.projects.test(text);
-  const hasCerts = SECTION_PATTERNS.certifications.test(text);
-  const hasLinks = SECTION_PATTERNS.linkedin_github.test(text);
+  const hasSummary = SECTION_PATTERNS.summary.test(cleaned);
+  const hasSkills = SECTION_PATTERNS.skills.test(cleaned);
+  const hasExperience = SECTION_PATTERNS.experience.test(cleaned);
+  const hasEducation = SECTION_PATTERNS.education.test(cleaned);
+  const hasProjects = SECTION_PATTERNS.projects.test(cleaned);
+  const hasCerts = SECTION_PATTERNS.certifications.test(cleaned);
+  const hasLinks = SECTION_PATTERNS.linkedin_github.test(cleaned);
 
-  const lower = text.toLowerCase();
+  const lower = cleaned.toLowerCase();
   const verbCount = ACTION_VERBS.filter(v => lower.includes(v)).length;
   const hasActionVerbs = verbCount >= 3;
   const actionVerbWarning = verbCount > 0 && verbCount < 3;
 
-  const metricsMatches = text.match(/(?:\d+%\s*|\$\d+[\d,]*|\b\d+\s*(?:k\+|k|million|x|ms|sec|hours|users)\b|\b\d+\+\b)/gi) || [];
+  const metricsMatches = cleaned.match(/(?:\d+%\s*|\$\d+[\d,]*|\b\d+\s*(?:k\+|k|million|x|ms|sec|hours|users)\b|\b\d+\+\b)/gi) || [];
   const hasMetrics = metricsMatches.length >= 2;
 
   const items = [
@@ -450,7 +736,6 @@ function generateAISuggestions(missingSkills, resumeText, metricsMatches) {
   const suggestions = [];
   const missingTech = missingSkills.filter(s => !SOFT_SKILL_SET.has(s.toLowerCase()));
 
-  // Suggestion 1: Missing Tech Skills Rewrite
   if (missingTech.length > 0) {
     const topMissing = missingTech.slice(0, 2);
     const skillList = topMissing.join(" and ");
@@ -467,7 +752,6 @@ function generateAISuggestions(missingSkills, resumeText, metricsMatches) {
     });
   }
 
-  // Suggestion 2: Quantifiable metrics rewrite
   if (metricsMatches.length < 3) {
     suggestions.push({
       issue: "Limited quantifiable business impact and metrics in project bullets.",
@@ -476,7 +760,6 @@ function generateAISuggestions(missingSkills, resumeText, metricsMatches) {
     });
   }
 
-  // Suggestion 3: Architectural / System Design impact
   suggestions.push({
     issue: "Need stronger technical ownership and modern delivery practices.",
     why: "Top engineering roles favor candidates who show ownership of architecture, automated testing, and cross-functional delivery.",
@@ -490,13 +773,16 @@ function generateAISuggestions(missingSkills, resumeText, metricsMatches) {
 function generateSkillReplacements(resumeSkills) {
   const replacementMap = {
     "React": "React.js / Next.js (Hooks, SSR & Performance Optimization)",
+    "React.js": "React.js / Next.js (Hooks, SSR & Performance Optimization)",
     "Node.js": "Node.js (Async Event-Driven Architecture & REST/Streams)",
     "Python": "Python (Backend APIs, Automation & Data Processing)",
     "Java": "Core Java (Concurrency, JVM Tuning & Spring Boot)",
     "JavaScript": "Modern JavaScript (ES6+, Async Patterns & TypeScript)",
     "TypeScript": "TypeScript (Strict Type Safety, Generics & Schema Validation)",
     "HTML": "Semantic HTML5 & Web Accessibility (WCAG)",
+    "HTML5": "Semantic HTML5 & Web Accessibility (WCAG)",
     "CSS": "Modern CSS3 (Flexbox, Grid & Responsive Design)",
+    "CSS3": "Modern CSS3 (Flexbox, Grid & Responsive Design)",
     "Git": "Git Version Control & CI/CD Workflows",
     "SQL": "Relational Databases & SQL Query Optimization",
     "PostgreSQL": "PostgreSQL (Indexing, Query Plans & Schema Design)",
@@ -507,8 +793,10 @@ function generateSkillReplacements(resumeSkills) {
   };
 
   const results = [];
+  const seen = new Set();
   for (const s of resumeSkills) {
-    if (replacementMap[s]) {
+    if (replacementMap[s] && !seen.has(normalizeSkill(s))) {
+      seen.add(normalizeSkill(s));
       results.push({ current: s, suggested: replacementMap[s] });
       if (results.length >= 6) break;
     }
@@ -525,7 +813,7 @@ function generateSkillReplacements(resumeSkills) {
   return results;
 }
 
-// Calculate dynamic, evidence-based Resume Impact Scores from actual resume & JD data
+// Calculate dynamic, evidence-based Resume Impact Scores
 function calculateImpactScores(matchScore, atsScore, checklist, resumeText = "", jdText = "", resumeSkills = [], matchedSkills = [], effectiveJdSkills = []) {
   const lower = (resumeText || "").toLowerCase();
   const words = (resumeText || "").trim().split(/\s+/).filter(Boolean);
@@ -535,7 +823,6 @@ function calculateImpactScores(matchScore, atsScore, checklist, resumeText = "",
   const techJdSkills = effectiveJdSkills.filter(s => !SOFT_SKILL_SET.has(s.toLowerCase()));
   const techMatched = matchedSkills.filter(s => !SOFT_SKILL_SET.has(s.toLowerCase()));
 
-  // 1. Technical Skills: real JD match ratio blended with resume technical depth (no artificial 45% floor)
   let technicalPct;
   if (techJdSkills.length > 0) {
     const jdMatchRatio = Math.round((techMatched.length / techJdSkills.length) * 100);
@@ -545,7 +832,6 @@ function calculateImpactScores(matchScore, atsScore, checklist, resumeText = "",
     technicalPct = Math.min(100, Math.max(10, Math.round(matchScore * 0.85 + Math.min(15, techResumeSkills.length * 2))));
   }
 
-  // 2. Projects & Portfolio: section presence, GitHub/portfolio links, build verbs, project tech evidence
   const hasProjects = Boolean(checklist.items.find(i => i.text === "Projects")?.ok);
   const hasLinks = Boolean(checklist.hasLinks || /github\.com|gitlab\.com|vercel\.app|netlify\.app|herokuapp\.com|portfolio/i.test(resumeText));
   const buildVerbs = ["built", "developed", "created", "designed", "deployed", "architected", "implemented", "launched", "engineered"];
@@ -559,7 +845,6 @@ function calculateImpactScores(matchScore, atsScore, checklist, resumeText = "",
   projectsPct += Math.min(18, projectEvidenceHits * 4);
   projectsPct = Math.min(100, Math.max(10, projectsPct));
 
-  // 3. Experience & Depth: experience section, duration/role signals, word/bullet depth, action verbs
   const hasExperience = Boolean(checklist.items.find(i => i.text === "Work Experience")?.ok);
   const durationHits = (resumeText.match(/\b(\d+\+?\s*(?:years?|yrs?|months?)|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|20\d{2}\s*[-–—]\s*(?:20\d{2}|present|current))\b/gi) || []).length;
   const roleSignals = (resumeText.match(/\b(intern|internship|developer|engineer|analyst|architect|consultant|freelance|associate|lead|manager)\b/gi) || []).length;
@@ -573,7 +858,6 @@ function calculateImpactScores(matchScore, atsScore, checklist, resumeText = "",
   experiencePct += Math.min(10, Math.round(checklist.verbCount * 1.5));
   experiencePct = Math.min(100, Math.max(8, experiencePct));
 
-  // 4. Leadership & Initiative: leadership/ownership verbs, teamwork/initiative markers, summary/certs
   const leadershipVerbs = ["led", "mentored", "spearheaded", "architected", "managed", "orchestrated", "collaborated", "owned", "founded", "coordinated", "directed", "trained", "reviewed"];
   const leadershipHits = leadershipVerbs.filter(v => lower.includes(v)).length;
   const initiativeSignals = (resumeText.match(/\b(leadership|mentor|mentoring|cross-functional|stakeholder|agile|scrum|open[- ]source|hackathon|volunteer|captain|president|coordinator|initiative|ownership)\b/gi) || []).length;
@@ -587,7 +871,6 @@ function calculateImpactScores(matchScore, atsScore, checklist, resumeText = "",
   if (hasCerts) leadershipPct += 10;
   leadershipPct = Math.min(100, Math.max(10, leadershipPct));
 
-  // 5. Quantifiable Results: smooth scale from actual metric matches & impact verbs
   const metricCount = checklist.metricsMatches.length;
   const impactVerbs = ["reduced", "increased", "improved", "accelerated", "saved", "boosted", "decreased", "grew", "cut", "achieved"];
   const impactVerbHits = impactVerbs.filter(v => lower.includes(v)).length;
@@ -607,7 +890,6 @@ function calculateImpactScores(matchScore, atsScore, checklist, resumeText = "",
     metricsPct = Math.min(98, 88 + Math.min(10, (metricCount - 4) * 3));
   }
 
-  // 6. ATS Formatting: structural ATS checklist + contact/length cleanliness
   let lengthBonus = 0;
   if (wordCount >= 200 && wordCount <= 1200) lengthBonus = 15;
   else if (wordCount >= 100) lengthBonus = 8;
@@ -629,7 +911,6 @@ function generateInterviewQuestions(jdSkills = [], matchedSkills = [], missingSk
   const techJdSkills = jdSkills.filter(s => !SOFT_SKILL_SET.has(s.toLowerCase()));
   const techResumeSkills = extractSkills(resumeText).filter(s => !SOFT_SKILL_SET.has(s.toLowerCase()));
 
-  // Map each detected JD tech skill to canonical question-bank topics (preserving order and diversity)
   const topicOrder = [];
   const topicLabels = new Map();
 
@@ -643,7 +924,6 @@ function generateInterviewQuestions(jdSkills = [], matchedSkills = [], missingSk
     }
   }
 
-  // Fallback to resume tech skills only if JD didn't yield enough recognized topics
   if (topicOrder.length === 0) {
     for (const skill of techResumeSkills) {
       const key = SKILL_ALIASES[skill.toLowerCase()];
@@ -654,7 +934,6 @@ function generateInterviewQuestions(jdSkills = [], matchedSkills = [], missingSk
     }
   }
 
-  // Round-robin across matched JD technologies so every major tech in the JD gets represented
   const technical = [];
   const usedQuestions = new Set();
   const maxTechnical = 8;
@@ -670,7 +949,6 @@ function generateInterviewQuestions(jdSkills = [], matchedSkills = [], missingSk
     }
   }
 
-  // Add targeted questions for any specific JD skills not covered by the mapped bank keys
   for (const skill of techJdSkills) {
     if (technical.length >= maxTechnical) break;
     const key = SKILL_ALIASES[skill.toLowerCase()];
@@ -683,7 +961,6 @@ function generateInterviewQuestions(jdSkills = [], matchedSkills = [], missingSk
     }
   }
 
-  // Generic technical fallback only if neither JD nor resume contained recognized technical skills
   if (technical.length < 5) {
     const genericTech = [
       "How do you structure clean, maintainable modules and handle edge-case error propagation in a growing codebase?",
@@ -701,7 +978,6 @@ function generateInterviewQuestions(jdSkills = [], matchedSkills = [], missingSk
     }
   }
 
-  // Domain detection for Behavioral & System Design tailoring
   const topicSet = new Set(topicOrder);
   const hasFrontend = ["react", "nextjs", "vue", "angular", "javascript", "typescript", "html_css", "tailwind", "redux"].some(t => topicSet.has(t));
   const hasBackend = ["nodejs", "express", "python", "django", "flask", "fastapi", "java", "spring", "go", "rust", "csharp", "php", "rest", "graphql", "microservices"].some(t => topicSet.has(t));
@@ -760,7 +1036,6 @@ function generateInterviewQuestions(jdSkills = [], matchedSkills = [], missingSk
     );
   }
 
-  // Ensure at least 5 System Design questions
   const defaultSystemDesign = [
     "Design a URL shortener like bit.ly with custom aliases, analytics tracking, and high read availability.",
     "Design a distributed rate limiter and API gateway protecting downstream services from traffic spikes.",
@@ -822,41 +1097,101 @@ function generateRoadmap(missingSkills, atsScore, matchScore) {
   return { steps, totalGain: `+${currentGain}%`, expectedScore };
 }
 
-// Main Analyzer
-function analyzeResumeMatch(resumeText, jdText) {
-  const jdSkills = extractSkills(jdText);
-  let resumeSkills = extractSkills(resumeText);
+// Stage 6: Anti-Hallucination Validation Layer
+// Verifies every matched/missing skill has verified evidence in JD & Resume and respects canonical aliases
+function validateSkillComparison(jdRecords, resumeRecords) {
+  const resumeByCanonical = new Map(resumeRecords.map((r) => [r.canonical, r]));
+  const jdByCanonical = new Map(jdRecords.map((j) => [j.canonical, j]));
 
-  let effectiveJdSkills = [...jdSkills];
-  if (effectiveJdSkills.length === 0) {
-    const jdWords = jdText.match(/\b[A-Z][a-z]{3,}\b/g) || [];
-    effectiveJdSkills = Array.from(new Set(jdWords)).slice(0, 10);
+  const matchedRecords = [];
+  const missingRecords = [];
+  const preferredMissingRecords = [];
+
+  for (const jdItem of jdByCanonical.values()) {
+    const resumeHit = resumeByCanonical.get(jdItem.canonical);
+    if (resumeHit) {
+      matchedRecords.push({
+        skill: jdItem.skill,
+        canonical: jdItem.canonical,
+        resumeMatchedAs: resumeHit.skill,
+        priority: jdItem.priority,
+        resumeSection: resumeHit.section,
+        resumeSnippet: resumeHit.snippet,
+        jdSection: jdItem.section,
+        jdSnippet: jdItem.snippet,
+      });
+    } else if (jdItem.priority === "preferred") {
+      preferredMissingRecords.push({
+        skill: jdItem.skill,
+        canonical: jdItem.canonical,
+        priority: "preferred",
+        jdSection: jdItem.section,
+        jdSnippet: jdItem.snippet,
+      });
+    } else {
+      missingRecords.push({
+        skill: jdItem.skill,
+        canonical: jdItem.canonical,
+        priority: "mandatory",
+        jdSection: jdItem.section,
+        jdSnippet: jdItem.snippet,
+      });
+    }
   }
 
-  const matched = effectiveJdSkills.filter(s =>
-    resumeSkills.some(rs => rs.toLowerCase() === s.toLowerCase())
-  );
-  const missing = effectiveJdSkills.filter(s =>
-    !resumeSkills.some(rs => rs.toLowerCase() === s.toLowerCase())
-  );
+  return { matchedRecords, missingRecords, preferredMissingRecords };
+}
 
-  const checklist = evaluateATSChecklist(resumeText);
+// Main Hybrid Analyzer Pipeline
+function analyzeResumeMatch(resumeText, jdText) {
+  const cleanedResume = cleanDocumentText(resumeText);
+  const cleanedJd = cleanDocumentText(jdText);
 
-  // Match score calculation
-  let matchScore = effectiveJdSkills.length > 0
-    ? Math.round((matched.length / effectiveJdSkills.length) * 100)
-    : Math.min(80, Math.max(30, resumeSkills.length * 7));
+  const jdRecords = extractSkillRecords(cleanedJd, { isJD: true });
+  const resumeRecords = extractSkillRecords(cleanedResume, { isJD: false });
 
-  // ATS Score calculation based on checklist and match
+  const { matchedRecords, missingRecords, preferredMissingRecords } = validateSkillComparison(jdRecords, resumeRecords);
+
+  const matched = matchedRecords.map((m) => m.skill);
+  const missing = missingRecords.map((m) => m.skill);
+  const preferredMissing = preferredMissingRecords.map((m) => m.skill);
+  const resumeSkills = resumeRecords.map((r) => r.skill);
+  const allJdSkills = jdRecords.map((j) => j.skill);
+
+  const checklist = evaluateATSChecklist(cleanedResume);
+
+  // Weighted match score: mandatory requirements count 85% (or 100% if no preferred skills), preferred count 15%
+  const mandatoryTotal = matchedRecords.filter((m) => m.priority === "mandatory").length + missingRecords.length;
+  const mandatoryMatched = matchedRecords.filter((m) => m.priority === "mandatory").length;
+  const preferredTotal = matchedRecords.filter((m) => m.priority === "preferred").length + preferredMissingRecords.length;
+  const preferredMatched = matchedRecords.filter((m) => m.priority === "preferred").length;
+
+  let matchScore;
+  if (mandatoryTotal > 0 && preferredTotal > 0) {
+    const mandRatio = mandatoryMatched / mandatoryTotal;
+    const prefRatio = preferredMatched / preferredTotal;
+    matchScore = Math.round((mandRatio * 0.85 + prefRatio * 0.15) * 100);
+  } else if (mandatoryTotal > 0) {
+    matchScore = Math.round((mandatoryMatched / mandatoryTotal) * 100);
+  } else if (preferredTotal > 0) {
+    matchScore = Math.round((preferredMatched / preferredTotal) * 100);
+  } else {
+    matchScore = Math.min(75, Math.max(20, resumeSkills.length * 7));
+  }
+
+  // ATS Score calculation based on checklist and verified match
   let atsScore = Math.round((checklist.checklistScore * 0.6) + (matchScore * 0.4));
-  atsScore = Math.min(100, Math.max(35, atsScore));
+  atsScore = Math.min(100, Math.max(30, atsScore));
 
   const hiringProbability = matchScore >= 70 ? "High" : matchScore >= 45 ? "Medium" : "Low";
 
-  // Strengths and Improvements
+  // Evidence-backed Strengths and Improvements
   const strengths = [];
-  if (matched.length > 0) {
-    strengths.push(`Matches ${matched.length} key technical requirements: ${matched.slice(0, 4).join(", ")}.`);
+  if (matchedRecords.length > 0) {
+    const example = matchedRecords[0];
+    strengths.push(
+      `Matches ${matchedRecords.length} verified requirement${matchedRecords.length > 1 ? "s" : ""}: ${matched.slice(0, 4).join(", ")} (e.g., ${example.resumeMatchedAs} in ${example.resumeSection}).`
+    );
   }
   if (checklist.items.find(i => i.text === "Projects")?.ok) {
     strengths.push("Hands-on Projects section clearly listed with practical demonstrations.");
@@ -870,7 +1205,10 @@ function analyzeResumeMatch(resumeText, jdText) {
 
   const improvements = [];
   if (missing.length > 0) {
-    improvements.push(`Target missing requirements: ${missing.slice(0, 5).join(", ")}.`);
+    improvements.push(`Target mandatory missing requirements: ${missing.slice(0, 5).join(", ")}.`);
+  }
+  if (preferredMissing.length > 0) {
+    improvements.push(`Preferred / bonus skills to strengthen fit: ${preferredMissing.slice(0, 3).join(", ")}.`);
   }
   if (!checklist.items.find(i => i.text === "Quantifiable Metrics")?.ok) {
     improvements.push("Add quantifiable metrics (e.g. 40% faster, 10k users) to demonstrate impact.");
@@ -882,11 +1220,11 @@ function analyzeResumeMatch(resumeText, jdText) {
     improvements.push("Consider acquiring recognized cloud or technical certifications.");
   }
 
-  const aiSuggestions = generateAISuggestions(missing, resumeText, checklist.metricsMatches);
-  const skillReplacements = generateSkillReplacements(resumeSkills, missing);
-  const impactScores = calculateImpactScores(matchScore, atsScore, checklist, resumeText, jdText, resumeSkills, matched, effectiveJdSkills);
+  const aiSuggestions = generateAISuggestions(missing, cleanedResume, checklist.metricsMatches);
+  const skillReplacements = generateSkillReplacements(resumeSkills);
+  const impactScores = calculateImpactScores(matchScore, atsScore, checklist, cleanedResume, cleanedJd, resumeSkills, matched, allJdSkills);
   const roadmap = generateRoadmap(missing, atsScore, matchScore);
-  const interviewQuestions = generateInterviewQuestions(effectiveJdSkills, matched, missing, jdText, resumeText);
+  const interviewQuestions = generateInterviewQuestions(allJdSkills, matched, missing, cleanedJd, cleanedResume);
 
   return {
     matchScore,
@@ -894,8 +1232,14 @@ function analyzeResumeMatch(resumeText, jdText) {
     hiringProbability,
     matchedSkills: matched,
     missingSkills: missing,
+    preferredSkills: preferredMissing,
+    evidence: {
+      matched: matchedRecords,
+      missing: missingRecords,
+      preferredMissing: preferredMissingRecords,
+    },
     resumeSkills,
-    totalJdSkills: effectiveJdSkills.length,
+    totalJdSkills: allJdSkills.length,
     checklist,
     strengths,
     improvements,
@@ -904,8 +1248,15 @@ function analyzeResumeMatch(resumeText, jdText) {
     impactScores,
     roadmap,
     interviewQuestions,
-    engine: "SmartHire Built-in Engine v4 (Instant & Free)"
+    validated: true,
+    engine: "SmartHire Hybrid Engine v5 (Evidence-Verified)"
   };
 }
 
-export {  analyzeResumeMatch, extractSkills, generateInterviewQuestions  };
+export {
+  analyzeResumeMatch,
+  extractSkills,
+  extractSkillRecords,
+  normalizeSkill,
+  generateInterviewQuestions,
+};
