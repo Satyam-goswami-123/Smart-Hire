@@ -8,6 +8,7 @@
     "dev:backend": "cd backend && node server.js"
   },
   "dependencies": {
-    "@mlc-ai/web-llm": "^0.2.85"
+    "@mlc-ai/web-llm": "^0.2.85",
+    "firebase": "^13.5.1"
   }
 }

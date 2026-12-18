@@ -3,6 +3,8 @@ const mongoose = require("mongoose");
 const analysisHistorySchema = new mongoose.Schema(
     {
         id: { type: String, required: true, unique: true },
+        userEmail: { type: String, index: true },
+        expiresAt: { type: Date, index: true },
         resumeName: String,
         jobTitle: String,
         company: String,
