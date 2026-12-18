@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Search, Trash2, ExternalLink, RefreshCw, PlusCircle, AlertCircle, CheckCircle, Clock } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Search, Trash2, ExternalLink, RefreshCw, PlusCircle, AlertCircle, Clock } from 'lucide-react';
 import { pruneExpiredHistory, getRetentionDays } from '../../utils/authAndPlanStore';
 import './History.css';
 
@@ -91,7 +91,7 @@ export default function History({ onSelectAnalysis, onNewAnalysis, authUser }) {
   // Load from both backend API and localStorage
   const apiBase = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5001' : '');
 
-  const loadHistory = async () => {
+  const loadHistory = useCallback(async () => {
     setIsLoading(true);
     let items = [];
 
@@ -106,7 +106,7 @@ export default function History({ onSelectAnalysis, onNewAnalysis, authUser }) {
             items = json.history;
           }
         }
-      } catch (e) {
+      } catch {
         console.log('Backend history not reachable, falling back to local storage.');
       }
     }
@@ -137,11 +137,11 @@ export default function History({ onSelectAnalysis, onNewAnalysis, authUser }) {
 
     setHistoryList(items);
     setIsLoading(false);
-  };
+  }, [apiBase, authUser?.email, retentionDays]);
 
   useEffect(() => {
     loadHistory();
-  }, []);
+  }, [loadHistory]);
 
   const handleDelete = async (id, e) => {
     e.stopPropagation();

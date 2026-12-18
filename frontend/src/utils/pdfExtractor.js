@@ -72,8 +72,13 @@ export async function extractFileText(file) {
   if (file.text) {
     try {
       const text = await file.text();
-      // Remove any binary garbage if wrong file
-      const printable = text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+      // Remove non-printable control characters safely
+      const printable = Array.from(text)
+        .filter((ch) => {
+          const code = ch.charCodeAt(0);
+          return code === 9 || code === 10 || code === 13 || code >= 32;
+        })
+        .join('');
       if (printable.trim().length > 0) {
         return printable;
       }

@@ -487,7 +487,7 @@ function generateAISuggestions(missingSkills, resumeText, metricsMatches) {
 }
 
 // Generate intelligent skill replacement recommendations
-function generateSkillReplacements(resumeSkills, missingSkills) {
+function generateSkillReplacements(resumeSkills) {
   const replacementMap = {
     "React": "React.js / Next.js (Hooks, SSR & Performance Optimization)",
     "Node.js": "Node.js (Async Event-Driven Architecture & REST/Streams)",
