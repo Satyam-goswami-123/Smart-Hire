@@ -99,7 +99,17 @@ async function evaluateQuota(user) {
 }
 
 const app = express();
-app.use(cors());
+const corsMiddleware = cors();
+app.use((req, res, next) => {
+  const origin = String(req.headers.origin || "");
+  // Production requests from onslate.in pass through Zoho Catalyst ZGS gateway, which already
+  // injects Access-Control-Allow-Origin for Authorized Domains. Calling cors() as well creates
+  // a duplicate header ("https://smart.onslate.in,*") that browsers reject with "Failed to fetch".
+  if (/^https:\/\/([a-z0-9-]+\.)?onslate\.in$/i.test(origin)) {
+    return next();
+  }
+  return corsMiddleware(req, res, next);
+});
 app.use(express.json());
 
 // 📌 Root & Health check for Zoho Catalyst AppSail
