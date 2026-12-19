@@ -155,9 +155,12 @@ export function getPlanState(email) {
   return initial;
 }
 
+const DEFAULT_PROD_API_BASE = 'https://smart-backend-50047193599.development.catalystappsail.in';
+
 export function getApiBase() {
   const viteEnv = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : {};
-  return viteEnv.VITE_API_BASE_URL || (viteEnv.DEV ? 'http://localhost:5001' : '');
+  const raw = viteEnv.VITE_API_BASE_URL || (viteEnv.DEV ? 'http://localhost:5001' : DEFAULT_PROD_API_BASE);
+  return String(raw).replace(/\/+$/, '');
 }
 
 export function syncPlanFromServer(email, serverUser) {

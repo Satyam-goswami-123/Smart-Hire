@@ -7,6 +7,7 @@ import {
   recordAnalysisUsage,
   getRetentionDays,
   syncPlanFromServer,
+  getApiBase,
 } from '../../utils/authAndPlanStore'
 import './UploadSection.css'
 
@@ -156,7 +157,7 @@ export default function UploadSection({
     try {
       let analysisResult = null
       let record = null
-      const apiBase = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5001' : '')
+      const apiBase = getApiBase()
 
       // 1. Try backend API if URL is configured or in dev
       if (apiBase) {

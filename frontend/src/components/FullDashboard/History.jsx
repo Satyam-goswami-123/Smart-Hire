@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Search, Trash2, ExternalLink, RefreshCw, PlusCircle, AlertCircle, Clock } from 'lucide-react';
-import { pruneExpiredHistory, getRetentionDays } from '../../utils/authAndPlanStore';
+import { pruneExpiredHistory, getRetentionDays, getApiBase } from '../../utils/authAndPlanStore';
 import './History.css';
 
 const DEFAULT_DEMO_DATA = [
@@ -89,7 +89,7 @@ export default function History({ onSelectAnalysis, onNewAnalysis, authUser }) {
   const retentionDays = getRetentionDays(authUser?.email);
 
   // Load from both backend API and localStorage
-  const apiBase = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5001' : '');
+  const apiBase = getApiBase();
 
   const loadHistory = useCallback(async () => {
     setIsLoading(true);
